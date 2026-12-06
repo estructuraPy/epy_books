@@ -18,6 +18,7 @@ classifiers = [
     "Topic :: Office/Business",
 ]
 dependencies = [
+    "epy_kepygit>=0.1.0",
     "epy_export>=0.4.0",
     "PySide6>=6.6",
     "PyYAML>=6.0",

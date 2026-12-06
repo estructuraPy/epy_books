@@ -16,6 +16,10 @@ from epy_books.epy_studio_connect._registration import (
 )
 
 __all__ = [
+    "content",
+    "diff",
+    "restore",
+    "versions",
     "Handoff",
     "StudioConnectError",
     "StudioManifest",
@@ -28,3 +32,4 @@ __all__ = [
     "register",
     "unregister",
 ]
+from .versions import content, diff, restore, versions
