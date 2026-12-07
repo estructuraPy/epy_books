@@ -16,6 +16,7 @@ from epy_books.epy_studio_connect._registration import (
 )
 
 __all__ = [
+    "version_diff",
     "content",
     "diff",
     "restore",
@@ -32,4 +33,4 @@ __all__ = [
     "register",
     "unregister",
 ]
-from .versions import content, diff, restore, versions
+from .versions import content, diff, restore, version_diff, versions
