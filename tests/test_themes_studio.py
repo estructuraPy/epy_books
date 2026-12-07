@@ -4,7 +4,7 @@ import pytest
 
 import epy_books
 from epy_books._core import themes
-from epy_books.epy_studio_connect import (
+from epy_books.epy_suite_connect import (
     Handoff,
     StudioConnectError,
     available,

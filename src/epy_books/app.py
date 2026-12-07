@@ -25,7 +25,7 @@ from PySide6.QtWidgets import (
 )
 
 from epy_books._core import _i18n as i18n
-from epy_books.epy_studio_connect import launch_hint, register, unregister
+from epy_books.epy_suite_connect import launch_hint, register, unregister
 
 APP_NAME = "epy_books"
 _STEPS = (
