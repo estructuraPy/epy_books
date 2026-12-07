@@ -14,7 +14,7 @@ from docx import Document
 from PIL import Image
 
 from epy_books import Book, BookProfile, DesignSpec, get_design, get_profile
-from epy_books import epy_studio_connect as studio
+from epy_books import epy_suite_connect as studio
 from epy_books._config import _loader
 from epy_books._core import (
     _archive,
@@ -574,10 +574,10 @@ def test_studio_manifest_and_registration_branches(monkeypatch):
         },
     )()
     monkeypatch.setattr(
-        "epy_books.epy_studio_connect._registration.manifest",
+        "epy_books.epy_suite_connect._studio._registration.manifest",
         lambda: fake,
     )
-    from epy_books.epy_studio_connect import _registration
+    from epy_books.epy_suite_connect._studio import _registration
 
     assert "openwith" in _registration.register([])[0]
     assert "default" in _registration.register(["--as-default"])[0]
