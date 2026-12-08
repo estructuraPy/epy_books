@@ -6,8 +6,6 @@ import os
 import re
 from pathlib import Path
 
-from epy_draft._api import DraftProject
-
 from .book import BookQualityError, check_citations
 from .book import build as build_book
 from .contract import normalize_markdown
@@ -29,6 +27,12 @@ class BookProject:
         self.title = title
         self.stem = stem
         self.author = author
+        try:
+            from epy_draft._api import DraftProject  # noqa: PLC0415
+        except ImportError as exc:
+            raise RuntimeError(
+                "the legacy book drafting requires epy_draft installed"
+            ) from exc
         self.draft = DraftProject(self.root / "draft")
 
     def generate(
