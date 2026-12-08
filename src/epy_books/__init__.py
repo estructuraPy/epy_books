@@ -35,7 +35,7 @@ from epy_books._core._validation import (
     Warning,
 )
 
-__version__ = "0.1.2"
+__version__ = "0.1.3"
 __author__ = "Ing. Angel Navarro-Mora M.Sc."
 
 __all__ = [
