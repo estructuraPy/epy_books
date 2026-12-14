@@ -19,7 +19,6 @@ from typing import TYPE_CHECKING
 
 from epy_export import pin_system_icu
 
-from epy_books._api import Book
 from epy_books._core._catalog import (
     BookProfile,
     DesignSpec,
@@ -34,6 +33,7 @@ from epy_books._core._validation import (
     ValidationResult,
     Warning,
 )
+from epy_books.book import Book
 
 __version__ = "0.1.3"
 __author__ = "Ing. Angel Navarro-Mora M.Sc."

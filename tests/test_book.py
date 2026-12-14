@@ -5,11 +5,12 @@ from pathlib import Path
 import pymupdf
 import pytest
 
-from epy_books import Book, _api, get_design
-from epy_books._api import BookContentError, _default_design, _deliver
+from epy_books import Book, get_design
+from epy_books import book as book_module
 from epy_books._core._renderer import BookRenderer, compose_book
 from epy_books._core._store import BookStore, StoreError
 from epy_books._core._validation import Warning
+from epy_books.book import BookContentError, _default_design, _deliver
 
 
 def _open_store(book: Book) -> BookStore:
@@ -180,7 +181,7 @@ def test_book_bodies_relative_and_preflight(project: Path, monkeypatch):
 def test_book_helpers_and_errors(project: Path, monkeypatch):
     book = Book.from_file(project / "coordinacion" / "libro.json")
     assert _default_design() == "aec_ingenieria"
-    monkeypatch.setattr(_api, "_settings", lambda: {})
+    monkeypatch.setattr(book_module, "_settings", lambda: {})
     with pytest.raises(KeyError, match="default_design"):
         _default_design()
     target = project / "same.txt"
@@ -266,7 +267,7 @@ def test_content_gate_and_pdf_glyph_check(project: Path):
 
 def test_render_to_delegates_to_the_renderer(project: Path, monkeypatch):
     book = Book.from_file(project / "coordinacion" / "libro.json")
-    monkeypatch.setattr(_api.BookRenderer, "render", lambda *a, **k: {})
+    monkeypatch.setattr(book_module.BookRenderer, "render", lambda *a, **k: {})
     assert (
         book._render_to(project / "x.pdf", design_id=None, formats=("pdf",))
         == {}

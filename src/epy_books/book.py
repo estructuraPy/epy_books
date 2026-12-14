@@ -344,9 +344,11 @@ class Book:
             self.store.close()
 
     def __enter__(self) -> Book:
+        """Enter the context: the book itself."""
         return self
 
     def __exit__(self, *args: object) -> None:
+        """Leave the context: close the store."""
         self.close()
 
     def commit(self, message: str) -> str:

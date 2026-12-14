@@ -7,9 +7,9 @@ from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
 
-from epy_books._api import Book
 from epy_books._core._archive import pack
 from epy_books._core._store import is_store
+from epy_books.book import Book
 
 
 @dataclass(frozen=True)
