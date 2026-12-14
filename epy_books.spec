@@ -5,7 +5,7 @@ root = Path(SPECPATH)
 src = root / "src"
 
 a = Analysis(
-    [str(src / "epy_books" / "_design" / "_ui" / "app.py")],
+    [str(root / "launch.py")],
     pathex=[str(src)],
     binaries=[],
     datas=[
