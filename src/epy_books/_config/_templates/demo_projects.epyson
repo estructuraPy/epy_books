@@ -1,0 +1,21 @@
+{
+  "manifest_id": "demo_projects",
+  "version": "1.0.0",
+  "description": "Bundled demo book projects: each file is copied to its project-relative target.",
+  "audit_status": "n_a",
+  "manifest_file": "libro.json",
+  "demos": {
+    "es": {
+      "demo_es_libro.json": "libro.json",
+      "demo_es_Frontmatter.md": "libro/contenido/Frontmatter.md",
+      "demo_es_Cap01_La_decision.md": "libro/contenido/Cap01_La_decision.md",
+      "demo_es_Cap02_El_cierre.md": "libro/contenido/Cap02_El_cierre.md"
+    },
+    "en": {
+      "demo_en_libro.json": "libro.json",
+      "demo_en_Frontmatter.md": "libro/contenido/Frontmatter.md",
+      "demo_en_Cap01_The_decision.md": "libro/contenido/Cap01_The_decision.md",
+      "demo_en_Cap02_The_close.md": "libro/contenido/Cap02_The_close.md"
+    }
+  }
+}

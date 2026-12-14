@@ -19,4 +19,21 @@ from ._studio import (
     versions,
 )
 
-__all__ = [*globals().get("__all__", []), *["Handoff", "StudioConnectError", "StudioManifest", "available", "command", "content", "diff", "handoff", "launch_hint", "manifest", "open_app", "register", "restore", "unregister", "version_diff", "versions"]]
+__all__ = [
+    "Handoff",
+    "StudioConnectError",
+    "StudioManifest",
+    "available",
+    "command",
+    "content",
+    "diff",
+    "handoff",
+    "launch_hint",
+    "manifest",
+    "open_app",
+    "register",
+    "restore",
+    "unregister",
+    "version_diff",
+    "versions",
+]

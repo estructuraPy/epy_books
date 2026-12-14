@@ -3,16 +3,18 @@
 from __future__ import annotations
 
 from pathlib import Path
+from typing import cast
 
 from docx import Document
 from docx.shared import Cm, Pt
+from docx.styles.style import ParagraphStyle
 
 
 def format_manuscript(path: str | Path) -> Path:
     """Set Arial 12, 1.5 spacing and 3 cm margins in a DOCX."""
     target = Path(path)
-    document = Document(target)
-    normal = document.styles["Normal"]
+    document = Document(str(target))
+    normal = cast("ParagraphStyle", document.styles["Normal"])
     normal.font.name = "Arial"
     normal.font.size = Pt(12)
     normal.paragraph_format.line_spacing = 1.5
@@ -29,7 +31,7 @@ def format_manuscript(path: str | Path) -> Path:
         "Subtitle",
     ):
         if style_name in document.styles:
-            style = document.styles[style_name]
+            style = cast("ParagraphStyle", document.styles[style_name])
             style.font.name = "Arial"
             if style_name != "Title":
                 style.font.size = Pt(12)
@@ -68,5 +70,5 @@ def format_manuscript(path: str | Path) -> Path:
         update = OxmlElement("w:updateFields")
         update.set(qn("w:val"), "true")
         settings.append(update)
-    document.save(target)
+    document.save(str(target))
     return target

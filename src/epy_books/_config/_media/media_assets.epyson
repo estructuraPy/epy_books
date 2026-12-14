@@ -1,0 +1,7 @@
+{
+  "manifest_id": "media_assets",
+  "version": "1.0.0",
+  "description": "Branding marks bundled with the application.",
+  "audit_status": "n_a",
+  "branding": ["epy_books.ico", "epy_books.png"]
+}

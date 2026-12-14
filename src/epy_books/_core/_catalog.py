@@ -5,7 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any, cast
 
-from epy_books._config._loader import read_epyson
+from epy_books._core._loader import read_epyson
 
 
 @dataclass(frozen=True)

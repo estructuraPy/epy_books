@@ -27,7 +27,7 @@ def handoff(payload: dict[str, Any] | None = None) -> Handoff:
     return Handoff(path=path, as_default=bool(data.get("as_default")))
 
 
-def command(entry_point: str = "epy_books.app") -> list[str]:
+def command(entry_point: str = "epy_books._design._ui.app") -> list[str]:
     """Return the executable command Studio should launch."""
     return ["epy_books", "--entry", entry_point]
 

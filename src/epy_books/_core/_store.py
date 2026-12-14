@@ -7,7 +7,7 @@ import json
 import sqlite3
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 STORE_SUFFIX = ".kepy"
 SCHEMA_VERSION = 1
@@ -140,9 +140,7 @@ class BookStore:
         if self.get_meta("kind") != KIND:
             raise StoreError(f"{self.path.name} is not an epy_books store")
         if int(self.get_meta("schema_version") or 0) > SCHEMA_VERSION:
-            raise StoreError(
-                f"{self.path.name} uses a newer epy_books schema"
-            )
+            raise StoreError(f"{self.path.name} uses a newer epy_books schema")
 
     def set_meta(self, key: str, value: str) -> None:
         self.connection.execute(
@@ -177,7 +175,7 @@ class BookStore:
                 "VALUES(?, ?, ?, ?, ?)",
                 (path, title, body, digest, version),
             )
-            document_id = int(cursor.lastrowid)
+            document_id = int(cast("int", cursor.lastrowid))
         else:
             document_id = int(row["id"])
             self.connection.execute(

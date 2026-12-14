@@ -9,8 +9,8 @@ Single public API for the suite (mirrors ``epy_papers.Paper`` /
     book.validate("et_submission")
     book.to_pdf("libro.pdf", design="aec_ingenieria")
 
-The GUI application is ``epy_books.app:main``; the facade stays importable
-without PySide6.
+The GUI application is ``epy_books._design._ui.app:main``; the facade
+stays importable without PySide6.
 """
 
 from __future__ import annotations
@@ -19,7 +19,7 @@ from typing import TYPE_CHECKING
 
 from epy_export import pin_system_icu
 
-from epy_books._core._book import Book
+from epy_books._api import Book
 from epy_books._core._catalog import (
     BookProfile,
     DesignSpec,
@@ -59,6 +59,7 @@ pin_system_icu()
 
 if TYPE_CHECKING:
     from epy_books._core import themes  # noqa: F401
+    from epy_books._core.themes import get as get_theme  # noqa: F401
 
 _LAZY = {"get_theme", "themes"}
 

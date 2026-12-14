@@ -8,6 +8,7 @@ from pathlib import Path
 
 from epy_books._core._catalog import DesignSpec
 from epy_books._core._index import annotate_headings
+from epy_books._core._loader import asset_path, read_manifest
 from epy_books._core._manifest import BookManifest
 from epy_books.epy_suite_connect._adapters.docs_bridge import (
     DocsUnavailableError,
@@ -57,15 +58,9 @@ def _bibliography(manifest: BookManifest) -> Path | None:
     return next((path for path in candidates if path.is_file()), None)
 
 
-def _csl() -> Path | None:
-    path = (
-        Path(__file__).resolve().parent.parent
-        / "_config"
-        / "_assets"
-        / "csl"
-        / "apa.csl"
-    )
-    return path if path.is_file() else None
+def _csl() -> Path:
+    name = read_manifest("citation_styles")["styles"]["apa"]
+    return asset_path("_citations", name)
 
 
 class BookRenderer:
@@ -91,9 +86,7 @@ class BookRenderer:
     ) -> dict[str, Path | None]:
         """Render the requested formats."""
         supported = tuple(
-            item
-            for item in formats
-            if item in {"pdf", "docx", "html", "epub"}
+            item for item in formats if item in {"pdf", "docx", "html", "epub"}
         )
         if not supported:
             raise RenderError("no supported output format requested")
@@ -103,13 +96,8 @@ class BookRenderer:
         markdown = self._stage_figures(markdown, Path(output_dir))
         bibliography = _bibliography(self.manifest)
         if bibliography is not None and "[@" in markdown:
-            markdown += (
-                "\n\n# Referencias {.unnumbered}\n\n::: {#refs}\n:::\n"
-            )
-        if (
-            self.design.components.get("index", False)
-            and "pdf" in supported
-        ):
+            markdown += "\n\n# Referencias {.unnumbered}\n\n::: {#refs}\n:::\n"
+        if self.design.components.get("index", False) and "pdf" in supported:
             markdown = annotate_headings(markdown)
             markdown += "\n\n\\printindex\n"
         passes = 3 if "pdf" in supported else 1

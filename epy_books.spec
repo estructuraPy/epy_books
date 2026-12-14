@@ -5,13 +5,13 @@ root = Path(SPECPATH)
 src = root / "src"
 
 a = Analysis(
-    [str(src / "epy_books" / "app.py")],
+    [str(src / "epy_books" / "_design" / "_ui" / "app.py")],
     pathex=[str(src)],
     binaries=[],
     datas=[
         (str(src / "epy_books" / "_config"), "epy_books/_config"),
     ],
-    hiddenimports=["epy_docs", "epy_draft"],
+    hiddenimports=["epy_docs"],
     hookspath=[],
     hooksconfig={},
     runtime_hooks=[],

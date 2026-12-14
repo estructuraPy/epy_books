@@ -1,0 +1,7 @@
+{
+  "manifest_id": "citation_styles",
+  "version": "1.0.0",
+  "description": "Citation style sheets bundled with epy_books.",
+  "audit_status": "n_a",
+  "styles": {"apa": "apa.csl"}
+}

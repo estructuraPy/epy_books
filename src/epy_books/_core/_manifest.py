@@ -225,9 +225,8 @@ def _resolve_source(
         if candidate.is_file():
             return candidate
     content = root / "libro" / "contenido"
-    for candidate in sorted(content.glob(f"Cap{index:02d}_*.md")):
-        return candidate
-    return None
+    matches = sorted(content.glob(f"Cap{index:02d}_*.md"))
+    return matches[0] if matches else None
 
 
 def _int_or_none(value: Any) -> int | None:

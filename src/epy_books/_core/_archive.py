@@ -10,6 +10,7 @@ import zipfile
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
+from typing import Any
 
 from epy_books._core._store import is_store
 
@@ -32,7 +33,7 @@ class Manifest:
     project: str
     store: str
     written_at: str
-    files: dict[str, dict[str, object]]
+    files: dict[str, dict[str, Any]]
     format_version: int = FORMAT_VERSION
 
     @property
@@ -64,9 +65,7 @@ def _project_root(store: Path) -> Path:
 
 
 def _stored_attachments(store: Path) -> list[Path]:
-    connection = sqlite3.connect(
-        f"file:{store.as_posix()}?mode=ro", uri=True
-    )
+    connection = sqlite3.connect(f"file:{store.as_posix()}?mode=ro", uri=True)
     try:
         rows = connection.execute(
             "SELECT path FROM book_attachments ORDER BY path"
@@ -128,7 +127,7 @@ def pack(
     target_path = Path(target)
     target_path.parent.mkdir(parents=True, exist_ok=True)
     scratch = target_path.with_name(target_path.name + ".part")
-    files: dict[str, dict[str, object]] = {}
+    files: dict[str, dict[str, Any]] = {}
     selected = (
         [Path(item) for item in attachments]
         if attachments is not None

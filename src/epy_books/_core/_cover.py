@@ -15,18 +15,20 @@ _FONT_CANDIDATES = (
     r"C:\Windows\Fonts\calibri.ttf",
     "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
 )
+_BOLD_FONT_CANDIDATES = (
+    r"C:\Windows\Fonts\arialbd.ttf",
+    "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+)
 
 
 def _font(size: int, *, bold: bool = False) -> ImageFont.FreeTypeFont:
-    candidates = (
-        (r"C:\Windows\Fonts\arialbd.ttf",)
-        if bold
-        else _FONT_CANDIDATES
-    )
+    candidates = _BOLD_FONT_CANDIDATES if bold else _FONT_CANDIDATES
     for candidate in candidates:
         if Path(candidate).is_file():
             return ImageFont.truetype(candidate, size)
-    return ImageFont.load_default()
+    raise FileNotFoundError(
+        "no cover font installed; looked for " + ", ".join(candidates)
+    )
 
 
 def _hex(color: list[int] | tuple[int, ...]) -> str:

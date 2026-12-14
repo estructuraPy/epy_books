@@ -9,7 +9,7 @@ Book authoring, editorial design and publication for the ePy suite.
 - user input in `.json`;
 - project state in `.kepy` with `minigit`;
 - portable snapshots in `.zepy`;
-- Studio integration through `epy_studio_connect`.
+- Studio integration through `epy_suite_connect`.
 
 ## Public API
 

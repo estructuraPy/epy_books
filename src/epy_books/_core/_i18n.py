@@ -3,14 +3,13 @@
 from __future__ import annotations
 
 import os
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 
 __all__ = [
     "LANGUAGES",
     "current_language",
     "on_language_changed",
     "set_language",
-    "text",
     "tr",
 ]
 
@@ -55,8 +54,9 @@ _ES = {
     "Ready": "Listo",
     "About ePy Books": "Acerca de ePy Books",
     "Step by step": "Paso a paso",
-    "Book (*.json *.kepy);;All files (*)":
-        "Libro (*.json *.kepy);;Todos los archivos (*)",
+    "Book (*.json *.kepy);;All files (*)": (
+        "Libro (*.json *.kepy);;Todos los archivos (*)"
+    ),
     "Could not open: {error}": "No se pudo abrir: {error}",
     "Profile": "Perfil",
     "Design": "Diseño",
@@ -66,14 +66,14 @@ _ES = {
     "Validation": "Validación",
     "The book passes.": "El libro cumple.",
     "No content.": "Sin contenido.",
-    "Design updated.": "Diseno actualizado.",
+    "Design updated.": "Diseño actualizado.",
     "PDF generated.": "PDF generado.",
-    "Books: editorial design, history and export.":
-        "Libros: diseño editorial, historial y exportación.",
+    "Books: editorial design, history and export.": (
+        "Libros: diseño editorial, historial y exportación."
+    ),
     "Open": "Abrir",
     "Open a book project.": "Abra un proyecto de libro.",
-    "Choose the profile and the design.":
-        "Elija el perfil y el diseño.",
+    "Choose the profile and the design.": "Elija el perfil y el diseño.",
     "Write": "Escribir",
     "Edit the chapters.": "Edite los capítulos.",
     "Review": "Revisar",
@@ -83,11 +83,23 @@ _ES = {
     "Prepare": "Preparar",
     "Deliver": "Entregar",
     "GUIDED WORKFLOW": "FLUJO GUIADO",
-    "Follow the workflow from start to finish.":
-        "Siga el flujo de principio a fin.",
+    "Follow the workflow from start to finish.": (
+        "Siga el flujo de principio a fin."
+    ),
     "Step {current} of {total}": "Paso {current} de {total}",
     "Next: {step}": "Siguiente: {step}",
     "Back": "Atrás",
+    "Validate": "Validar",
+    "Interior design": "Diseño interior",
+    "Page": "Página",
+    "Top margin": "Margen superior",
+    "Bottom margin": "Margen inferior",
+    "Inside margin": "Margen interior",
+    "Outside margin": "Margen exterior",
+    "Body (pt)": "Cuerpo (pt)",
+    "Running heads": "Encabezados corrientes",
+    "Analytic index": "Índice analítico",
+    "Letter 8.5 x 11": "Carta 8.5 x 11",
 }
 
 
@@ -111,13 +123,8 @@ def on_language_changed(callback: Callable[[], None]) -> None:
     _callbacks.append(callback)
 
 
-def tr(key: str, **values: object) -> str:
+def tr(key: str, values: Mapping[str, object] | None = None) -> str:
     """Return one localized string, formatted with the given values."""
     table = _ES if _lang == "es" else _EN
     label = table.get(key, key)
-    return label.format(**values) if values else label
-
-
-def text(key: str) -> str:
-    """Backward-compatible alias for ``tr``."""
-    return tr(key)
+    return label.format_map(values) if values else label

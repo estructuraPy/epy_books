@@ -1,0 +1,336 @@
+from __future__ import annotations
+
+from pathlib import Path
+
+import pymupdf
+import pytest
+
+from epy_books import Book, _api, get_design
+from epy_books._api import BookContentError, _default_design, _deliver
+from epy_books._core._renderer import BookRenderer, compose_book
+from epy_books._core._store import BookStore, StoreError
+from epy_books._core._validation import Warning
+
+
+def _open_store(book: Book) -> BookStore:
+    assert book.store is not None
+    return book.store
+
+
+def _fake_render(self, output_dir, *, formats=("pdf", "docx", "html")):
+    result = {}
+    for fmt in formats:
+        path = Path(output_dir) / f"libro.{fmt}"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        if fmt == "docx":
+            from docx import Document
+
+            Document().save(str(path))
+        elif fmt == "pdf":
+            import pymupdf
+
+            document = pymupdf.open()
+            document.new_page()
+            document.save(str(path))
+            document.close()
+        else:
+            path.write_text("x", encoding="utf-8")
+        result[fmt] = path
+    return result
+
+
+def test_profile_and_design_helpers(project: Path):
+    book = Book.from_file(project / "coordinacion" / "libro.json")
+    assert book.profile("et_submission").id == "et_submission"
+    assert book.design("aec_ingenieria").id == "aec_ingenieria"
+    assert book.profile_id
+    assert book.design_id
+    assert book.render_notes("aec_ingenieria", "pdf") == []
+    assert book.render_notes("aec_ingenieria", "epub") == []
+
+
+def test_exports(project: Path, monkeypatch):
+    book = Book.from_file(project / "coordinacion" / "libro.json")
+    monkeypatch.setattr(BookRenderer, "render", _fake_render)
+    assert book.to_pdf(project / "out" / "libro.pdf").suffix == ".pdf"
+    assert book.to_docx(project / "out" / "libro.docx").suffix == ".docx"
+    assert book.to_html(project / "out" / "libro.html").suffix == ".html"
+    assert book.to_epub(project / "out" / "libro.epub").suffix == ".epub"
+    assert book.to_manuscript(project / "out" / "manuscrito.docx").exists()
+
+
+def test_store_archive_history_and_restore(project: Path, monkeypatch):
+    book = Book.from_file(project / "coordinacion" / "libro.json")
+    store = project / "coordinacion" / "Libro_Prueba.kepy"
+    book.to_store(store)
+    assert book.history()
+    assert book.commit("segundo")
+    archive = project / "coordinacion" / "Libro_Prueba.zepy"
+    assert book.to_archive(archive).is_file()
+    reopened = Book.from_file(store)
+    assert reopened.history()
+    head = reopened.history()[0]["id"]
+    assert reopened.restore(head)
+    with pytest.raises(StoreError):
+        reopened.to_store(store)
+    with pytest.raises(ValueError):
+        Book.from_file(archive)
+
+
+def test_book_without_store_raises(project: Path):
+    book = Book.from_file(project / "coordinacion" / "libro.json")
+    assert book.history() == []
+    with pytest.raises(StoreError):
+        book.commit("x")
+    with pytest.raises(StoreError):
+        book.to_archive(project / "x.zepy")
+    with pytest.raises(StoreError):
+        book.restore("x")
+
+
+def test_design_notes_branch(project: Path):
+    book = Book.from_file(project / "coordinacion" / "libro.json")
+    design = get_design("aec_ingenieria")
+    assert design.to_epy_docs()["design_id"] == "aec_ingenieria"
+    book.apply_design(get_design("tecnologia"))
+    assert book.design_id == "tecnologia"
+    store = project / "coordinacion" / "Libro_Prueba.kepy"
+    book.to_store(store)
+    book.apply_design(get_design("salud"))
+    saved = _open_store(Book.from_file(store)).design()
+    assert saved is not None
+    assert saved["design_id"] == "salud"
+
+
+def test_pdf_check_rejects_replacement_glyph(project: Path, monkeypatch):
+    book = Book.from_file(project / "coordinacion" / "libro.json")
+    import pymupdf
+
+    class Page:
+        def get_text(self):
+            return "\u25a1"
+
+    class Document:
+        def __enter__(self):
+            return self
+
+        def pages(self):
+            return [Page()]
+
+        def __exit__(self, *args):
+            return None
+
+    monkeypatch.setattr(pymupdf, "open", lambda path: Document())
+    with pytest.raises(BookContentError):
+        book._check_pdf(project / "glyph.pdf")
+
+
+def test_open_manifest(project: Path):
+    book = Book.from_file(project / "coordinacion" / "libro.json")
+    assert book.manifest.title == "Libro de prueba"
+    assert len(book.manifest.chapters) == 1
+    assert book.manifest.front_matter is not None
+
+
+def test_validate_reports_missing_publication_fields(project: Path):
+    book = Book.from_file(project / "coordinacion" / "libro.json")
+    result = book.validate("et_submission")
+    assert result.ok is False
+    assert any(item.code == "publication.ai_declaration" for item in result)
+
+
+def test_store_round_trip(project: Path):
+    book = Book.from_file(project / "coordinacion" / "libro.json")
+    store_path = project / "coordinacion" / "Libro_Prueba.kepy"
+    book.to_store(store_path)
+    assert store_path.is_file()
+    reopened = Book.from_file(store_path)
+    assert reopened.manifest.title == "Libro de prueba"
+    assert len(_open_store(reopened).documents()) == 3
+    assert _open_store(reopened).minigit.head
+
+
+def test_book_bodies_relative_and_preflight(project: Path, monkeypatch):
+    book = Book.from_file(project / "coordinacion" / "libro.json")
+    target = project / "coordinacion" / "Libro_Prueba.kepy"
+    book.to_store(target)
+    outside = project.parent / "outside.md"
+    outside.write_text("# X\n", encoding="utf-8")
+
+    class FakeManifest:
+        project_root = book.manifest.project_root
+        source_files = [outside]
+
+    original = book.manifest
+    book.manifest = FakeManifest()  # type: ignore[assignment]
+    try:
+        assert book._bodies() == {}
+    finally:
+        book.manifest = original  # type: ignore[assignment]
+    pdf = project / "p.pdf"
+    document = pymupdf.open()
+    page = document.new_page(width=612, height=792)
+    page.insert_text((72, 72), "x")
+    document.save(pdf)
+    document.close()
+    assert book.preflight(pdf, design="et_manuscrito").pages == 1
+    book.close()
+
+
+def test_book_helpers_and_errors(project: Path, monkeypatch):
+    book = Book.from_file(project / "coordinacion" / "libro.json")
+    assert _default_design() == "aec_ingenieria"
+    monkeypatch.setattr(_api, "_settings", lambda: {})
+    with pytest.raises(KeyError, match="default_design"):
+        _default_design()
+    target = project / "same.txt"
+    target.write_text("x", encoding="utf-8")
+    assert _deliver(target, target) == target
+
+    empty = BookStore(project / "empty.kepy", create=True)
+    empty.close()
+    with pytest.raises(StoreError):
+        Book.from_file(project / "empty.kepy")
+
+    manifest = book.manifest
+    outside = project / "outside.md"
+    outside.write_text("# X\n", encoding="utf-8")
+    monkeypatch.setattr(
+        type(manifest), "source_files", property(lambda self: [outside])
+    )
+    with pytest.raises(FileNotFoundError):
+        book.text_for(project / "missing.md")
+    assert book._bodies() is None
+
+
+def test_book_render_error_branches(project: Path, monkeypatch):
+    book = Book.from_file(project / "coordinacion" / "libro.json")
+    monkeypatch.setattr(book, "_render_to", lambda *a, **k: {})
+    for method in (book.to_pdf, book.to_docx, book.to_html, book.to_epub):
+        with pytest.raises(RuntimeError):
+            method(project / "out.bin")
+    with pytest.raises(RuntimeError):
+        book.to_manuscript(project / "out.docx")
+
+
+def test_book_figures_store_and_context(project: Path):
+    figures = project / "libro" / "figuras"
+    figures.mkdir(parents=True)
+    (figures / "f.png").write_bytes(b"x")
+    book = Book.from_file(project / "coordinacion" / "libro.json")
+    target = project / "coordinacion" / "Libro_Prueba.kepy"
+    book.to_store(target)
+    assert book.store is not None
+    book.close()
+    with Book.from_file(target) as reopened:
+        assert reopened.store is not None
+    book.close()
+
+
+def test_book_history_tag_and_missing_version(project: Path):
+    book = Book.from_file(project / "coordinacion" / "libro.json")
+    target = project / "coordinacion" / "Libro_Prueba.kepy"
+    book.to_store(target)
+    commit = book.commit("x")
+    _open_store(book).minigit.tag("v1", commit)
+    with pytest.raises(KeyError):
+        _open_store(book).minigit.diff("missing.md", 1, 2)
+    _open_store(book).connection.execute(
+        "DELETE FROM book_document_versions WHERE version=1"
+    )
+    _open_store(book).connection.commit()
+    with pytest.raises(KeyError):
+        book.restore(commit)
+    book.close()
+
+
+def test_content_gate_and_pdf_glyph_check(project: Path):
+    book = Book.from_file(project / "coordinacion" / "libro.json")
+    book.validate = lambda *args, **kwargs: [  # type: ignore[method-assign]
+        Warning("glyph.unsafe", "error", "x")
+    ]
+    with pytest.raises(BookContentError):
+        book.to_pdf(project / "blocked.pdf")
+
+    check = Book.from_file(project / "coordinacion" / "libro.json")
+    pdf = project / "bad.pdf"
+    document = pymupdf.open()
+    page = document.new_page()
+    page.insert_text((72, 72), "??")
+    document.save(pdf)
+    document.close()
+    with pytest.raises(BookContentError):
+        check._check_pdf(pdf)
+    check.close()
+
+
+def test_render_to_delegates_to_the_renderer(project: Path, monkeypatch):
+    book = Book.from_file(project / "coordinacion" / "libro.json")
+    monkeypatch.setattr(_api.BookRenderer, "render", lambda *a, **k: {})
+    assert (
+        book._render_to(project / "x.pdf", design_id=None, formats=("pdf",))
+        == {}
+    )
+
+
+def test_text_for_disk_and_missing(project: Path):
+    book = Book.from_file(project / "coordinacion" / "libro.json")
+    chapter = book.manifest.chapters[0].source
+    assert "Texto del capitulo" in book.text_for(chapter)
+    with pytest.raises(FileNotFoundError):
+        book.text_for(project / "missing.md")
+
+
+def test_render_uses_store_bodies(project: Path):
+    book = Book.from_file(project / "coordinacion" / "libro.json")
+    store_path = project / "coordinacion" / "Libro_Prueba.kepy"
+    book.to_store(store_path)
+    reopened = Book.from_file(store_path)
+    bodies = reopened._bodies()
+    assert bodies is not None
+    reopened.manifest.chapters[0].source.unlink()
+    text = compose_book(reopened.manifest, bodies)
+    assert "Texto del capitulo" in text
+    assert "Texto del capitulo" in reopened.text_for(
+        reopened.manifest.chapters[0].source
+    )
+    renderer = BookRenderer(
+        reopened.manifest, get_design("et_manuscrito"), bodies=bodies
+    )
+    assert renderer.bodies is bodies
+
+
+def test_to_store_attaches_figures_and_skips_nested_folders(project: Path):
+    figures = project / "libro" / "figuras"
+    (figures / "nested").mkdir(parents=True)
+    (figures / "f.png").write_bytes(b"x")
+    book = Book.from_file(project / "coordinacion" / "libro.json")
+    book.to_store(project / "coordinacion" / "Libro_Prueba.kepy")
+    assert [a["role"] for a in _open_store(book).attachments()] == ["figure"]
+    book.close()
+
+
+def test_drafted_files_reads_the_files_of_the_drafting_process(project: Path):
+    book = Book.from_file(project / "coordinacion" / "libro.json")
+    default = project / "coordinacion" / "draft"
+    default.mkdir()
+    (default / "b.md").write_text("B", encoding="utf-8")
+    (default / "a.md").write_text("A", encoding="utf-8")
+    (default / "x.txt").write_text("x", encoding="utf-8")
+    assert [p.name for p in book.drafted_files()] == ["a.md", "b.md"]
+    other = project / "borradores"
+    other.mkdir()
+    (other / "c.md").write_text("C", encoding="utf-8")
+    assert [p.name for p in book.drafted_files(other)] == ["c.md"]
+
+
+@pytest.mark.parametrize("create_folder", [False, True])
+def test_drafted_files_names_the_missing_drafts(
+    project: Path, create_folder: bool
+):
+    book = Book.from_file(project / "coordinacion" / "libro.json")
+    target = project / "coordinacion" / "draft"
+    if create_folder:
+        target.mkdir()
+    with pytest.raises(FileNotFoundError, match="no drafted Markdown"):
+        book.drafted_files()
