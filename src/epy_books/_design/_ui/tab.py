@@ -6,7 +6,7 @@ from collections.abc import Callable
 from pathlib import Path
 
 from epy_export.epy_suite_connect import AppearanceGallery
-from PySide6.QtCore import Qt
+from PySide6.QtCore import QSize, Qt
 from PySide6.QtWidgets import (
     QComboBox,
     QDialog,
@@ -30,7 +30,8 @@ from epy_books.epy_suite_connect._adapters import docs_bridge
 
 IDENTITY = "identity"
 FORMAT = "format"
-_GALLERY_HEIGHT = 270
+_GALLERY_HEIGHT = 400
+_THUMBNAIL = QSize(112, 146)
 
 
 class BookTab(QWidget):
@@ -161,6 +162,7 @@ class BookTab(QWidget):
             gallery = AppearanceGallery(
                 axis,
                 language=i18n.current_language(),
+                size=_THUMBNAIL,
                 current_id=selected[axis],
             )
             gallery.setFixedHeight(_GALLERY_HEIGHT)
