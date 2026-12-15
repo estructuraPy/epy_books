@@ -27,7 +27,7 @@ MM_PER_INCH = 25.4
 """Millimetres in an inch: the profiles declare mm, the book designs inches."""
 
 INCH_DECIMALS = 3
-"""Decimals kept converting mm to inches: mm are declared to 0.01, so 0.001 in is lossless."""
+"""Decimals kept turning mm into inches; mm are declared to 0.01."""
 
 STANDARD_FORMAT = "standard"
 """The ordinary book page: the trim and margins of the chosen design."""
