@@ -300,7 +300,7 @@ def test_render_uses_store_bodies(project: Path):
         get_design("et_manuscrito"),
         bodies=bodies,
         identity="academic",
-        page_format="standard",
+        page_format="book",
     )
     assert renderer.bodies is bodies
 
@@ -346,7 +346,7 @@ def test_appearance_defaults_to_the_design_identity_on_the_standard_page(
 ):
     book = Book.from_file(project / "coordinacion" / "libro.json")
     assert book.identity == book.design(book.design_id).identity
-    assert book.page_format == "standard"
+    assert book.page_format == "book"
 
 
 def test_appearance_without_a_store_changes_only_the_book(project: Path):
@@ -372,7 +372,7 @@ def test_appearance_is_persisted_in_the_store_and_reopened(project: Path):
 @pytest.mark.parametrize(
     ("identity", "page_format", "kind"),
     [
-        ("quotation", "standard", "identity"),
+        ("quotation", "book", "identity"),
         ("classic", "poster", "page format"),
     ],
 )
@@ -382,7 +382,7 @@ def test_appearance_refuses_unknown_ids_by_name(
     book = Book.from_file(project / "coordinacion" / "libro.json")
     with pytest.raises(ValueError, match=f"unknown {kind}"):
         book.apply_appearance(identity, page_format)
-    assert book.page_format == "standard"
+    assert book.page_format == "book"
 
 
 def test_the_manuscript_is_always_the_plain_standard_page(
@@ -403,7 +403,7 @@ def test_the_manuscript_is_always_the_plain_standard_page(
     monkeypatch.setattr(Book, "_render_to", fake)
     monkeypatch.setattr("epy_books.book.format_manuscript", lambda path: path)
     book.to_manuscript(project / "m")
-    assert seen == {"identity": "academic", "page_format": "standard"}
+    assert seen == {"identity": "academic", "page_format": "book"}
 
 
 def test_preflight_skips_the_design_trim_for_a_composed_format(

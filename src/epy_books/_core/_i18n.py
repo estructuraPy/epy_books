@@ -62,6 +62,9 @@ _ES = {
     "Design": "Diseño",
     "Identity": "Identidad",
     "Page format": "Formato de página",
+    "{name} is not a book page format.": (
+        "{name} no es un formato de página de libro."
+    ),
     "Chapter": "Capítulo",
     "Export PDF": "Exportar PDF",
     "Design...": "Diseño...",

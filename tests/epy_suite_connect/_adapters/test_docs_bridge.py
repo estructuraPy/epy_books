@@ -96,7 +96,7 @@ def test_render_book_delegates(project: Path, monkeypatch):
         language="es",
         design=get_design("aec_ingenieria"),
         identity="classic",
-        page_format="standard",
+        page_format="book",
         formats=("pdf", "docx"),
     )
     pdf = result["pdf"]
@@ -119,7 +119,7 @@ def test_render_book_reports_missing_docs(project: Path, monkeypatch):
             language="es",
             design=get_design("aec_ingenieria"),
             identity="classic",
-            page_format="standard",
+            page_format="book",
             formats=("pdf",),
         )
 
@@ -156,7 +156,7 @@ def _render(project, monkeypatch, identity, page_format):
 def test_standard_page_carries_the_design_and_the_identity(
     project, monkeypatch
 ):
-    kwargs = _render(project, monkeypatch, "handwritten", "standard")
+    kwargs = _render(project, monkeypatch, "handwritten", "book")
     assert kwargs["document_type"] == "book"
     assert kwargs["layout_style"] == "handwritten"
     kind, payload = kwargs["design"]
@@ -177,7 +177,7 @@ def test_composed_format_owns_its_page_so_no_design_geometry(
 @pytest.mark.parametrize(
     ("identity", "page_format", "kind"),
     [
-        ("quotation", "standard", "identity"),
+        ("quotation", "book", "identity"),
         ("classic", "poster", "page format"),
     ],
 )
@@ -188,19 +188,11 @@ def test_unknown_ids_are_refused_by_name(
         _render(project, monkeypatch, identity, page_format)
 
 
-def test_the_plain_gallery_tile_is_the_standard_book_page():
-    assert docs_bridge.format_from_gallery("report") == "standard"
-    assert docs_bridge.format_for_gallery("standard") == "report"
-    assert docs_bridge.format_from_gallery("memo") == "memo"
-    assert docs_bridge.format_for_gallery("memo") == "memo"
-
-
-def test_every_gallery_format_is_a_book_page_format():
+def test_the_standard_page_is_the_book_entry_of_the_format_axis():
     from epy_export.epy_suite_connect import format_ids
 
-    assert {
-        docs_bridge.format_from_gallery(item) for item in format_ids()
-    } == set(docs_bridge.list_page_formats())
+    assert docs_bridge.STANDARD_FORMAT in format_ids()
+    assert set(docs_bridge.list_page_formats()) <= set(format_ids())
 
 
 def test_book_design_reads_the_owner_profile_in_inches():

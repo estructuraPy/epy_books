@@ -5,7 +5,7 @@ from __future__ import annotations
 from collections.abc import Callable
 from pathlib import Path
 
-from epy_export.epy_suite_connect import AppearanceGallery
+from epy_export.epy_suite_connect import AppearanceGallery, appearance_label
 from PySide6.QtCore import QSize, Qt
 from PySide6.QtWidgets import (
     QComboBox,
@@ -156,7 +156,7 @@ class BookTab(QWidget):
         """
         selected = {
             IDENTITY: self.book.identity,
-            FORMAT: docs_bridge.format_for_gallery(self.book.page_format),
+            FORMAT: self.book.page_format,
         }
         for axis, box in self._gallery_boxes.items():
             gallery = AppearanceGallery(
@@ -185,11 +185,21 @@ class BookTab(QWidget):
         return self._galleries[FORMAT]
 
     def _apply_appearance(self) -> None:
+        page_format = self.format_gallery.current_id()
+        if page_format not in docs_bridge.list_page_formats():
+            QMessageBox.information(
+                self,
+                i18n.tr("Page format"),
+                i18n.tr("{name} is not a book page format.").format(
+                    name=appearance_label(
+                        FORMAT, page_format, i18n.current_language()
+                    )
+                ),
+            )
+            self.format_gallery.set_current_id(self.book.page_format)
+            return
         self.book.apply_appearance(
-            self.identity_gallery.current_id(),
-            docs_bridge.format_from_gallery(
-                self.format_gallery.current_id()
-            ),
+            self.identity_gallery.current_id(), page_format
         )
 
     def _show_chapter(self) -> None:

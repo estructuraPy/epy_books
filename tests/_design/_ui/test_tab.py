@@ -156,15 +156,10 @@ def test_export_reports_the_outcome(tab, boxes, monkeypatch, tmp_path, fails):
 def test_tab_shows_a_thumbnail_gallery_per_appearance_axis(tab):
     from epy_export.epy_suite_connect import format_ids, identity_ids
 
-    from epy_books.epy_suite_connect._adapters import docs_bridge
-
     assert tab.identity_gallery.ids() == identity_ids()
     assert tab.format_gallery.ids() == format_ids()
     assert tab.identity_gallery.current_id() == tab.book.identity
-    assert (
-        docs_bridge.format_from_gallery(tab.format_gallery.current_id())
-        == tab.book.page_format
-    )
+    assert tab.format_gallery.current_id() == tab.book.page_format
     assert not tab.identity_gallery.iconSize().isEmpty()
     assert not tab.identity_gallery.item(0).icon().isNull()
 
@@ -178,10 +173,18 @@ def test_choosing_an_identity_and_a_format_updates_the_book(tab):
     )
 
 
-def test_the_plain_tile_stands_for_the_standard_book_page(tab):
+def test_the_book_tile_is_the_standard_book_page(tab):
+    tab.format_gallery.set_current_id("magazine")
+    tab.format_gallery.set_current_id("book")
+    assert tab.book.page_format == "book"
+
+
+def test_a_tile_that_is_not_a_book_format_is_refused(tab, boxes):
     tab.format_gallery.set_current_id("magazine")
     tab.format_gallery.set_current_id("report")
-    assert tab.book.page_format == "standard"
+    assert tab.book.page_format == "magazine"
+    assert tab.format_gallery.current_id() == "magazine"
+    assert boxes[-1][2] == "Informe no es un formato de página de libro."
 
 
 def test_the_choice_is_persisted_with_the_book(tab, project: Path):

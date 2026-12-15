@@ -104,7 +104,7 @@ class Book:
 
     @property
     def page_format(self) -> str:
-        """Return the page format (``standard`` or a composed format)."""
+        """Return the page format (``book`` or a composed format)."""
         return self._page_format
 
     def apply_appearance(

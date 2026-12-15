@@ -29,16 +29,11 @@ MM_PER_INCH = 25.4
 INCH_DECIMALS = 3
 """Decimals kept turning mm into inches; mm are declared to 0.01."""
 
-STANDARD_FORMAT = "standard"
-"""The ordinary book page: the trim and margins of the chosen design."""
+STANDARD_FORMAT = "book"
+"""The ordinary book page: the trim and margins of the chosen design.
 
-GALLERY_STANDARD = "report"
-"""The format the shared gallery draws for the plain, uncomposed page.
-
-``epy_export`` lists the profiles on the report base (comic, letter,
-magazine, memo, quotation and the plain ``report``); a book's ordinary
-page is the plain one, so its thumbnail stands for ``standard``.
-"""
+It is the ``book`` entry of the shared format axis, so the gallery tile
+and the stored choice use the same id."""
 
 #: One condition, one name: the engine or its door cannot be reached.
 DocsUnavailableError = BackendUnavailableError
@@ -80,16 +75,6 @@ def list_page_formats() -> tuple[str, ...]:
         if "composition" in door.load_document_profile(profile_id)
     )
     return (STANDARD_FORMAT, *composed)
-
-
-def format_from_gallery(gallery_id: str) -> str:
-    """Return the book page format a gallery tile stands for."""
-    return STANDARD_FORMAT if gallery_id == GALLERY_STANDARD else gallery_id
-
-
-def format_for_gallery(page_format: str) -> str:
-    """Return the gallery tile that draws a book page format."""
-    return GALLERY_STANDARD if page_format == STANDARD_FORMAT else page_format
 
 
 def _inches(millimetres: float) -> float:

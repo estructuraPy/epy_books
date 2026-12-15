@@ -27,7 +27,7 @@ def test_renderer_refuses_an_unsupported_format_and_a_missing_file(
         book.manifest,
         get_design("aec_ingenieria"),
         identity="academic",
-        page_format="standard",
+        page_format="book",
     )
     with pytest.raises(RenderError):
         renderer.render(project / "out", formats=("x",))
@@ -41,7 +41,7 @@ def test_renderer_notes_and_missing_chapter(project: Path):
         book.manifest,
         get_design("et_manuscrito"),
         identity="academic",
-        page_format="standard",
+        page_format="book",
     )
     assert renderer.notes == []
     book.manifest.chapters[0].source.unlink()
@@ -55,7 +55,7 @@ def test_renderer_delegates(project: Path, monkeypatch):
         book.manifest,
         get_design("et_manuscrito"),
         identity="academic",
-        page_format="standard",
+        page_format="book",
     )
 
     def fake(*args, **kwargs):
@@ -76,7 +76,7 @@ def test_stage_figures(project: Path):
         book.manifest,
         get_design("aec_ingenieria"),
         identity="academic",
-        page_format="standard",
+        page_format="book",
     )
     output = project / "out"
     staged = renderer._stage_figures("![x](../figuras/x.png)", output)
@@ -103,7 +103,7 @@ def test_renderer_bibliography_and_index(project: Path, monkeypatch):
         book.manifest,
         get_design("aec_ingenieria"),
         identity="academic",
-        page_format="standard",
+        page_format="book",
     )
     renderer.render(project / "out", formats=("pdf",))
     assert "Referencias" in captured["markdown"]
@@ -116,7 +116,7 @@ def test_renderer_docs_unavailable(project: Path, monkeypatch):
         book.manifest,
         get_design("aec_ingenieria"),
         identity="academic",
-        page_format="standard",
+        page_format="book",
     )
 
     def fail(*args, **kwargs):
