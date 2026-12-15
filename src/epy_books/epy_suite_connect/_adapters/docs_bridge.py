@@ -22,6 +22,14 @@ IDENTITY_DOOR = "epy_docs.epy_suite_connect"
 STANDARD_FORMAT = "standard"
 """The ordinary book page: the trim and margins of the chosen design."""
 
+GALLERY_STANDARD = "report"
+"""The format the shared gallery draws for the plain, uncomposed page.
+
+``epy_export`` lists the profiles on the report base (comic, letter,
+magazine, memo, quotation and the plain ``report``); a book's ordinary
+page is the plain one, so its thumbnail stands for ``standard``.
+"""
+
 #: One condition, one name: the engine or its door cannot be reached.
 DocsUnavailableError = BackendUnavailableError
 
@@ -62,6 +70,16 @@ def list_page_formats() -> tuple[str, ...]:
         if "composition" in door.load_document_profile(profile_id)
     )
     return (STANDARD_FORMAT, *composed)
+
+
+def format_from_gallery(gallery_id: str) -> str:
+    """Return the book page format a gallery tile stands for."""
+    return STANDARD_FORMAT if gallery_id == GALLERY_STANDARD else gallery_id
+
+
+def format_for_gallery(page_format: str) -> str:
+    """Return the gallery tile that draws a book page format."""
+    return GALLERY_STANDARD if page_format == STANDARD_FORMAT else page_format
 
 
 def identity_palette(identity: str) -> dict[str, tuple[int, int, int]]:

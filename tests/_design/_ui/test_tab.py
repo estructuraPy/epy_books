@@ -5,7 +5,7 @@ from pathlib import Path
 import pytest
 from PySide6.QtWidgets import QDialog, QFileDialog, QMessageBox
 
-from epy_books import available_designs, available_profiles
+from epy_books import Book, available_designs, available_profiles
 from epy_books._core import _i18n
 from epy_books._design._ui import tab as tab_module
 from epy_books._design._ui.tab import BookTab
@@ -153,22 +153,63 @@ def test_export_reports_the_outcome(tab, boxes, monkeypatch, tmp_path, fails):
     )
 
 
-def test_tab_offers_every_identity_and_page_format_of_the_owner(tab):
+def test_tab_shows_a_thumbnail_gallery_per_appearance_axis(tab):
+    from epy_export.epy_suite_connect import format_ids, identity_ids
+
     from epy_books.epy_suite_connect._adapters import docs_bridge
 
-    assert [
-        tab.identity.itemData(i) for i in range(tab.identity.count())
-    ] == list(docs_bridge.list_identities())
-    assert [
-        tab.page_format.itemData(i) for i in range(tab.page_format.count())
-    ] == list(docs_bridge.list_page_formats())
-    assert tab.identity.currentData() == tab.book.identity
-    assert tab.page_format.currentData() == tab.book.page_format
+    assert tab.identity_gallery.ids() == identity_ids()
+    assert tab.format_gallery.ids() == format_ids()
+    assert tab.identity_gallery.current_id() == tab.book.identity
+    assert (
+        docs_bridge.format_from_gallery(tab.format_gallery.current_id())
+        == tab.book.page_format
+    )
+    assert not tab.identity_gallery.iconSize().isEmpty()
+    assert not tab.identity_gallery.item(0).icon().isNull()
 
 
 def test_choosing_an_identity_and_a_format_updates_the_book(tab):
-    tab.identity.setCurrentIndex(tab.identity.findData("handwritten"))
-    tab.page_format.setCurrentIndex(tab.page_format.findData("magazine"))
+    tab.identity_gallery.set_current_id("handwritten")
+    tab.format_gallery.set_current_id("magazine")
+    assert (tab.book.identity, tab.book.page_format) == (
+        "handwritten",
+        "magazine",
+    )
+
+
+def test_the_plain_tile_stands_for_the_standard_book_page(tab):
+    tab.format_gallery.set_current_id("magazine")
+    tab.format_gallery.set_current_id("report")
+    assert tab.book.page_format == "standard"
+
+
+def test_the_choice_is_persisted_with_the_book(tab, project: Path):
+    store = project / "coordinacion" / "Libro_Prueba.kepy"
+    tab.book.to_store(store)
+    tab.identity_gallery.set_current_id("classic")
+    tab.format_gallery.set_current_id("memo")
+    tab.book.close()
+    reopened = Book.from_file(store)
+    try:
+        assert (reopened.identity, reopened.page_format) == ("classic", "memo")
+    finally:
+        reopened.close()
+
+
+@pytest.mark.parametrize(
+    ("language", "identity_name", "format_name"),
+    [("en", "Handwritten", "Magazine"), ("es", "Manuscrito", "Revista")],
+)
+def test_retranslate_renames_the_tiles_and_keeps_the_choice(
+    tab, language, identity_name, format_name
+):
+    tab.identity_gallery.set_current_id("handwritten")
+    tab.format_gallery.set_current_id("magazine")
+    _i18n.set_language(language)
+    tab.retranslate()
+    assert tab.identity_gallery.currentItem().text() == identity_name
+    assert tab.format_gallery.currentItem().text() == format_name
     assert (tab.book.identity, tab.book.page_format) == (
         "handwritten",
         "magazine",

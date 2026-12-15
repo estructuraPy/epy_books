@@ -5,6 +5,7 @@ from __future__ import annotations
 from collections.abc import Callable
 from pathlib import Path
 
+from epy_export.epy_suite_connect import AppearanceGallery
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
     QComboBox,
@@ -27,6 +28,10 @@ from epy_books._core import _i18n as i18n
 from epy_books._design._ui.design_dialog import DesignDialog
 from epy_books.epy_suite_connect._adapters import docs_bridge
 
+IDENTITY = "identity"
+FORMAT = "format"
+_GALLERY_HEIGHT = 270
+
 
 class BookTab(QWidget):
     """One open book project."""
@@ -38,6 +43,7 @@ class BookTab(QWidget):
         self.book = Book.from_file(self.path)
         self.setWindowTitle(self.book.manifest.title)
         self._texts: list[tuple[Callable[[str], None], str]] = []
+        self._galleries: dict[str, AppearanceGallery] = {}
 
         title = QLabel(f"<h2>{self.book.manifest.title}</h2>")
         subtitle = QLabel(self.book.manifest.subtitle)
@@ -57,30 +63,24 @@ class BookTab(QWidget):
             max(0, self.design.findData(self.book.design_id))
         )
 
-        self.identity = QComboBox()
-        for identity_id in docs_bridge.list_identities():
-            self.identity.addItem(identity_id, identity_id)
-        self.identity.setCurrentIndex(
-            self.identity.findData(self.book.identity)
-        )
-        self.page_format = QComboBox()
-        for format_id in docs_bridge.list_page_formats():
-            self.page_format.addItem(format_id, format_id)
-        self.page_format.setCurrentIndex(
-            self.page_format.findData(self.book.page_format)
-        )
-        self.identity.currentIndexChanged.connect(self._apply_appearance)
-        self.page_format.currentIndexChanged.connect(self._apply_appearance)
-
         controls = QHBoxLayout()
         controls.addWidget(self._lbl("Profile"))
         controls.addWidget(self.profile)
         controls.addWidget(self._lbl("Design"))
         controls.addWidget(self.design)
-        controls.addWidget(self._lbl("Identity"))
-        controls.addWidget(self.identity)
-        controls.addWidget(self._lbl("Page format"))
-        controls.addWidget(self.page_format)
+        controls.addStretch(1)
+
+        self._gallery_boxes: dict[str, QVBoxLayout] = {}
+        appearance = QHBoxLayout()
+        for axis, key, stretch in (
+            (IDENTITY, "Identity", 3),
+            (FORMAT, "Page format", 2),
+        ):
+            box = QVBoxLayout()
+            box.addWidget(self._lbl(key))
+            self._gallery_boxes[axis] = box
+            appearance.addLayout(box, stretch)
+        self._build_galleries()
 
         self.chapters = QTableWidget(0, 3)
         self.chapters.setHorizontalHeaderLabels(
@@ -124,6 +124,7 @@ class BookTab(QWidget):
         layout.addWidget(title)
         layout.addWidget(subtitle)
         layout.addLayout(controls)
+        layout.addLayout(appearance)
         layout.addWidget(split, 1)
         layout.addLayout(actions)
 
@@ -144,11 +145,49 @@ class BookTab(QWidget):
         self.chapters.setHorizontalHeaderLabels(
             ["#", i18n.tr("Chapter"), i18n.tr("File")]
         )
+        self._build_galleries()
+
+    def _build_galleries(self) -> None:
+        """Draw the identity and page-format galleries in the UI language.
+
+        The galleries carry their names from construction, so a language
+        change builds them again at the book's current choice.
+        """
+        selected = {
+            IDENTITY: self.book.identity,
+            FORMAT: docs_bridge.format_for_gallery(self.book.page_format),
+        }
+        for axis, box in self._gallery_boxes.items():
+            gallery = AppearanceGallery(
+                axis,
+                language=i18n.current_language(),
+                current_id=selected[axis],
+            )
+            gallery.setFixedHeight(_GALLERY_HEIGHT)
+            gallery.chosen.connect(self._apply_appearance)
+            previous = self._galleries.get(axis)
+            if previous is not None:
+                box.removeWidget(previous)
+                previous.deleteLater()
+            box.addWidget(gallery)
+            self._galleries[axis] = gallery
+
+    @property
+    def identity_gallery(self) -> AppearanceGallery:
+        """Return the gallery that chooses the identity."""
+        return self._galleries[IDENTITY]
+
+    @property
+    def format_gallery(self) -> AppearanceGallery:
+        """Return the gallery that chooses the page format."""
+        return self._galleries[FORMAT]
 
     def _apply_appearance(self) -> None:
         self.book.apply_appearance(
-            str(self.identity.currentData()),
-            str(self.page_format.currentData()),
+            self.identity_gallery.current_id(),
+            docs_bridge.format_from_gallery(
+                self.format_gallery.current_id()
+            ),
         )
 
     def _show_chapter(self) -> None:

@@ -186,3 +186,18 @@ def test_unknown_ids_are_refused_by_name(
 ):
     with pytest.raises(ValueError, match=f"unknown {kind}"):
         _render(project, monkeypatch, identity, page_format)
+
+
+def test_the_plain_gallery_tile_is_the_standard_book_page():
+    assert docs_bridge.format_from_gallery("report") == "standard"
+    assert docs_bridge.format_for_gallery("standard") == "report"
+    assert docs_bridge.format_from_gallery("memo") == "memo"
+    assert docs_bridge.format_for_gallery("memo") == "memo"
+
+
+def test_every_gallery_format_is_a_book_page_format():
+    from epy_export.epy_suite_connect import format_ids
+
+    assert {
+        docs_bridge.format_from_gallery(item) for item in format_ids()
+    } == set(docs_bridge.list_page_formats())
