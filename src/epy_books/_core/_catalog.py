@@ -77,7 +77,6 @@ class DesignSpec:
     """
 
     id: str
-    name: str
     description: str
     identity: str
     page: dict[str, Any]
@@ -90,7 +89,6 @@ class DesignSpec:
         """Build and validate one design from catalog data."""
         design = cls(
             id=str(row["id"]).strip(),
-            name=str(row.get("name") or row["id"]).strip(),
             description=str(row.get("description") or "").strip(),
             identity=str(row["identity"]),
             page=cast("dict[str, Any]", row.get("page") or {}),
@@ -105,8 +103,6 @@ class DesignSpec:
         """Refuse a design with unusable page geometry."""
         if not self.id:
             raise ValueError("a design needs an id")
-        if not self.name:
-            raise ValueError(f"{self.id}: name is empty")
         width = float(self.page.get("width_in") or 0)
         height = float(self.page.get("height_in") or 0)
         if width <= 0 or height <= 0:
@@ -159,8 +155,8 @@ def list_designs() -> list[DesignSpec]:
     """Return every bundled design.
 
     The page, margins, identity, description and components come from the
-    ``book_<id>`` profile epy_docs owns; this catalog adds the display
-    name and the type sizes that profile does not declare.
+    ``book_<id>`` profile epy_docs owns; this catalog adds the type sizes
+    that profile does not declare yet.
     """
     return [
         DesignSpec.from_row({**row, **docs_bridge.book_design(row["id"])})
@@ -173,9 +169,16 @@ def available_profiles() -> list[tuple[str, str]]:
     return [(profile.id, profile.name) for profile in list_profiles()]
 
 
-def available_designs() -> list[tuple[str, str]]:
-    """Return ``(id, name)`` for every design."""
-    return [(design.id, design.name) for design in list_designs()]
+def available_designs(language: str) -> list[tuple[str, str]]:
+    """Return ``(id, name)`` for every design, named in ``language``.
+
+    The names are epy_docs's: the display name of each ``book_<id>``
+    profile.
+    """
+    return [
+        (design.id, docs_bridge.design_display_name(design.id, language))
+        for design in list_designs()
+    ]
 
 
 def get_profile(profile_id: str) -> BookProfile:

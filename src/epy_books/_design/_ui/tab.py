@@ -58,7 +58,7 @@ class BookTab(QWidget):
         )
 
         self.design = QComboBox()
-        for design_id, name in available_designs():
+        for design_id, name in available_designs(i18n.current_language()):
             self.design.addItem(name, design_id)
         self.design.setCurrentIndex(
             max(0, self.design.findData(self.book.design_id))
@@ -244,7 +244,6 @@ class BookTab(QWidget):
             {
                 **payload,
                 "id": current.id,
-                "name": current.name,
                 "description": current.description,
                 "identity": current.identity,
             }

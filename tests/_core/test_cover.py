@@ -28,7 +28,7 @@ def test_cover_png(project: Path):
 
 @pytest.mark.parametrize("suffix", [".png", ".pdf"])
 @pytest.mark.parametrize(
-    "design_id", [item[0] for item in available_designs()]
+    "design_id", [item[0] for item in available_designs("es")]
 )
 def test_cover_follows_the_design_page_and_the_suffix(
     project: Path, design_id: str, suffix: str

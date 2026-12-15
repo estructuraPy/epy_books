@@ -42,7 +42,7 @@ def test_tab_lists_the_book(tab):
     assert tab.chapters.item(0, 0).text() == "1"
     assert tab.chapters.item(0, 1).text() == "Capitulo uno"
     assert tab.profile.count() == len(available_profiles())
-    assert tab.design.count() == len(available_designs())
+    assert tab.design.count() == len(available_designs("es"))
     assert tab.profile.currentData() == tab.book.profile_id
     assert tab.design.currentData() == tab.book.design_id
 

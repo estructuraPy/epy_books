@@ -81,13 +81,22 @@ def _inches(millimetres: float) -> float:
     return round(float(millimetres) / MM_PER_INCH, INCH_DECIMALS)
 
 
+def design_display_name(design_id: str, language: str) -> str:
+    """Return epy_docs's display name of one book design in ``language``."""
+    return str(
+        _door().document_profile_display_name(
+            f"{BOOK_PROFILE_PREFIX}{design_id}", language
+        )
+    )
+
+
 def book_design(design_id: str) -> dict[str, Any]:
     """Return what epy_docs declares for one book design, in inches.
 
     Reads the ``book_<design_id>`` document profile: its ``identity``,
     ``description``, ``page`` (width, height, bleed), ``margins`` (top,
-    bottom, inside, outside, mirror) and ``components``. The display name
-    and the type sizes are not in the profile, so they are not here.
+    bottom, inside, outside, mirror) and ``components``. The type sizes
+    are not in the profile yet, so they are not here.
 
     Raises:
         KeyError: Naming the known design ids, when epy_docs has no

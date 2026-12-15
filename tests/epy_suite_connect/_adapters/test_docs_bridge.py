@@ -222,4 +222,4 @@ def test_every_book_profile_of_the_owner_has_a_design_here():
         for item in docs_bridge._door().list_document_profile_ids()
         if item.startswith(docs_bridge.BOOK_PROFILE_PREFIX)
     } - {"book"}
-    assert owned == {item[0] for item in available_designs()}
+    assert owned == {item[0] for item in available_designs("es")}

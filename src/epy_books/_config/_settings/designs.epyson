@@ -1,69 +1,57 @@
 {
   "config_id": "designs",
   "version": "2.0.0",
-  "description": "Book design labels and type sizes published by epy_books. Each design id is the suffix of the epy_docs document profile book_<id>, which owns the page, margins, identity, description and components; the display name and the type sizes are not published there yet.",
+  "description": "Book design type sizes kept by epy_books. Each design id is the suffix of the epy_docs document profile book_<id>, which owns the display name, page, margins, identity, description and components; the type sizes are not published there yet.",
   "audit_status": "n_a",
-  "audit_notes": "Book design catalog: only what epy_docs does not publish. Page, margins, identity, description and components are read from the book_<id> profile through epy_docs.epy_suite_connect. Interim: the display name and typography (body_size_pt, leading, heading_scale, caption_size_pt, code_size_pt) stay here until the book profiles declare them. Type sizes are editorial choices, not standards.",
+  "audit_notes": "Book design catalog: only what epy_docs does not publish. Page, margins, identity, description and components are read from the book_<id> profile through epy_docs.epy_suite_connect. Interim: the typography (body_size_pt, leading, heading_scale, caption_size_pt, code_size_pt) stay here until the book profiles declare it. Type sizes are editorial choices, not standards.",
   "references": {"entries": []},
   "designs": [
     {
       "id": "et_manuscrito",
-      "name": "Manuscrito ET",
       "typography": {"body_size_pt": 12.0, "leading": 1.5, "heading_scale": 1.2, "caption_size_pt": 10.0, "code_size_pt": 9.0}
     },
     {
       "id": "aec_ingenieria",
-      "name": "AEC Ingenieria",
       "typography": {"body_size_pt": 11.0, "leading": 1.35, "heading_scale": 1.25, "caption_size_pt": 9.0, "code_size_pt": 8.5}
     },
     {
       "id": "aec_arquitectura",
-      "name": "AEC Arquitectura",
       "typography": {"body_size_pt": 10.5, "leading": 1.4, "heading_scale": 1.35, "caption_size_pt": 9.0, "code_size_pt": 8.5}
     },
     {
       "id": "aec_construccion",
-      "name": "AEC Construccion",
       "typography": {"body_size_pt": 10.5, "leading": 1.4, "heading_scale": 1.25, "caption_size_pt": 9.0, "code_size_pt": 8.5}
     },
     {
       "id": "tecnologia",
-      "name": "Tecnologia",
       "typography": {"body_size_pt": 10.5, "leading": 1.4, "heading_scale": 1.25, "caption_size_pt": 9.0, "code_size_pt": 8.5}
     },
     {
       "id": "salud",
-      "name": "Salud",
       "typography": {"body_size_pt": 10.5, "leading": 1.4, "heading_scale": 1.2, "caption_size_pt": 9.0, "code_size_pt": 8.5}
     },
     {
       "id": "negocios",
-      "name": "Negocios",
       "typography": {"body_size_pt": 10.5, "leading": 1.4, "heading_scale": 1.25, "caption_size_pt": 9.0, "code_size_pt": 8.5}
     },
     {
       "id": "humanidades",
-      "name": "Humanidades",
       "typography": {"body_size_pt": 11.0, "leading": 1.4, "heading_scale": 1.2, "caption_size_pt": 9.0, "code_size_pt": 8.5}
     },
     {
       "id": "derecho",
-      "name": "Derecho",
       "typography": {"body_size_pt": 11.0, "leading": 1.4, "heading_scale": 1.2, "caption_size_pt": 9.0, "code_size_pt": 8.5}
     },
     {
       "id": "educacion",
-      "name": "Educacion",
       "typography": {"body_size_pt": 11.0, "leading": 1.4, "heading_scale": 1.25, "caption_size_pt": 9.0, "code_size_pt": 8.5}
     },
     {
       "id": "divulgacion",
-      "name": "Divulgacion",
       "typography": {"body_size_pt": 10.5, "leading": 1.35, "heading_scale": 1.2, "caption_size_pt": 8.5, "code_size_pt": 8.0}
     },
     {
       "id": "general",
-      "name": "General",
       "typography": {"body_size_pt": 11.0, "leading": 1.4, "heading_scale": 1.2, "caption_size_pt": 9.0, "code_size_pt": 8.5}
     }
   ]

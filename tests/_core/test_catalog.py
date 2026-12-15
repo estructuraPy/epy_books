@@ -22,7 +22,7 @@ def test_profiles_are_available():
 
 
 def test_designs_are_available():
-    designs = available_designs()
+    designs = available_designs("es")
     assert any(item[0] == "aec_ingenieria" for item in designs)
 
 
@@ -53,16 +53,6 @@ def test_catalog_validation_and_rows(monkeypatch):
         )
     profile = get_profile("et_submission")
     assert profile.get("missing", "d") == "d"
-    with pytest.raises(ValueError):
-        DesignSpec.from_row(
-            {
-                "id": "x",
-                "name": " ",
-                "identity": "academic",
-                "page": {"width_in": 1, "height_in": 1},
-                "typography": {"body_size_pt": 10},
-            }
-        )
     monkeypatch.setattr(_catalog, "read_epyson", lambda name: {"profiles": {}})
     with pytest.raises(ValueError):
         _catalog.list_profiles()

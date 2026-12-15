@@ -15,13 +15,13 @@ def test_header_names_the_file():
 
 def test_every_row_is_listed_by_the_catalog():
     assert [row["id"] for row in _ROWS] == [
-        item[0] for item in available_designs()
+        item[0] for item in available_designs("es")
     ]
 
 
 @pytest.mark.parametrize("row", _ROWS, ids=[row["id"] for row in _ROWS])
 def test_a_row_holds_only_what_the_owner_does_not_publish(row):
-    assert set(row) == {"id", "name", "typography"}
+    assert set(row) == {"id", "typography"}
     assert not {k for k in row["typography"] if k.endswith("_family")}
 
 
@@ -29,7 +29,6 @@ def test_a_row_holds_only_what_the_owner_does_not_publish(row):
 def test_each_design_is_completed_from_the_owner_profile(row):
     design = get_design(row["id"])
     owner = docs_bridge.book_design(row["id"])
-    assert design.name == row["name"]
     assert design.typography == row["typography"]
     assert design.identity == owner["identity"]
     assert design.description == owner["description"]
@@ -51,13 +50,19 @@ def test_every_design_names_an_identity_the_owner_publishes():
     assert {get_design(row["id"]).identity for row in _ROWS} <= known
 
 
+def test_design_names_are_the_owners_in_both_languages():
+    assert dict(available_designs("es"))["derecho"] == "Derecho"
+    assert dict(available_designs("en"))["derecho"] == "Law"
+    assert dict(available_designs("en"))["aec_ingenieria"] == "AEC Engineering"
+
+
 def test_a_design_the_owner_has_no_profile_for_is_refused(monkeypatch):
     from epy_books._core import _catalog
 
     monkeypatch.setattr(
         _catalog,
         "_rows",
-        lambda name, key: [{"id": "ghost", "name": "Ghost", "typography": {}}],
+        lambda name, key: [{"id": "ghost", "typography": {}}],
     )
     with pytest.raises(KeyError, match="no book profile 'book_ghost'"):
         _catalog.list_designs()
