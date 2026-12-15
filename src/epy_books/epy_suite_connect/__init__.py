@@ -2,26 +2,26 @@
 
 from ._studio import (
     StudioManifest,
-    content,
-    diff,
+    kepy_content,
+    kepy_diff,
+    kepy_restore,
+    kepy_version_diff,
+    kepy_versions,
     launch_hint,
     manifest,
     register,
-    restore,
     unregister,
-    version_diff,
-    versions,
 )
 
 __all__ = [
     "StudioManifest",
-    "content",
-    "diff",
+    "kepy_content",
+    "kepy_diff",
+    "kepy_restore",
+    "kepy_version_diff",
+    "kepy_versions",
     "launch_hint",
     "manifest",
     "register",
-    "restore",
     "unregister",
-    "version_diff",
-    "versions",
 ]
