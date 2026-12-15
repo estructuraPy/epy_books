@@ -201,3 +201,33 @@ def test_every_gallery_format_is_a_book_page_format():
     assert {
         docs_bridge.format_from_gallery(item) for item in format_ids()
     } == set(docs_bridge.list_page_formats())
+
+
+def test_book_design_reads_the_owner_profile_in_inches():
+    design = docs_bridge.book_design("aec_ingenieria")
+    assert design["identity"] == "academic"
+    assert design["page"] == {
+        "width_in": 8.5,
+        "height_in": 11.0,
+        "bleed_in": 0.0,
+    }
+    assert design["margins"] == {
+        "top_in": 1.1,
+        "bottom_in": 1.1,
+        "inside_in": 1.2,
+        "outside_in": 1.0,
+        "mirror": True,
+    }
+    assert design["components"]["chapter_opener"] == "rule"
+    assert design["description"]
+
+
+def test_every_book_profile_of_the_owner_has_a_design_here():
+    from epy_books import available_designs
+
+    owned = {
+        item.removeprefix(docs_bridge.BOOK_PROFILE_PREFIX)
+        for item in docs_bridge._door().list_document_profile_ids()
+        if item.startswith(docs_bridge.BOOK_PROFILE_PREFIX)
+    } - {"book"}
+    assert owned == {item[0] for item in available_designs()}

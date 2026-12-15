@@ -6,6 +6,7 @@ from dataclasses import dataclass
 from typing import Any, cast
 
 from epy_books._core._loader import read_epyson
+from epy_books.epy_suite_connect._adapters import docs_bridge
 
 
 @dataclass(frozen=True)
@@ -153,8 +154,16 @@ def list_profiles() -> list[BookProfile]:
 
 
 def list_designs() -> list[DesignSpec]:
-    """Return every bundled design."""
-    return [DesignSpec.from_row(row) for row in _rows("designs", "designs")]
+    """Return every bundled design.
+
+    The page, margins, identity, description and components come from the
+    ``book_<id>`` profile epy_docs owns; this catalog adds the display
+    name and the type sizes that profile does not declare.
+    """
+    return [
+        DesignSpec.from_row({**row, **docs_bridge.book_design(row["id"])})
+        for row in _rows("designs", "designs")
+    ]
 
 
 def available_profiles() -> list[tuple[str, str]]:

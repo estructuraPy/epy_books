@@ -4,11 +4,12 @@ from __future__ import annotations
 
 import re
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from epy_export import BackendUnavailableError, available, load_backend
 
-from epy_books._core._catalog import DesignSpec
+if TYPE_CHECKING:
+    from epy_books._core._catalog import DesignSpec
 
 ENGINE_ID = "docs"
 """The engine this bridge speaks for, as the shared catalogue names it."""
@@ -18,6 +19,15 @@ DOCS_MODULE = "epy_docs"
 
 IDENTITY_DOOR = "epy_docs.epy_suite_connect"
 """The door through which epy_docs publishes identities and page formats."""
+
+BOOK_PROFILE_PREFIX = "book_"
+"""epy_docs names the profile of one book design ``book_<design id>``."""
+
+MM_PER_INCH = 25.4
+"""Millimetres in an inch: the profiles declare mm, the book designs inches."""
+
+INCH_DECIMALS = 3
+"""Decimals kept converting mm to inches: mm are declared to 0.01, so 0.001 in is lossless."""
 
 STANDARD_FORMAT = "standard"
 """The ordinary book page: the trim and margins of the chosen design."""
@@ -80,6 +90,56 @@ def format_from_gallery(gallery_id: str) -> str:
 def format_for_gallery(page_format: str) -> str:
     """Return the gallery tile that draws a book page format."""
     return GALLERY_STANDARD if page_format == STANDARD_FORMAT else page_format
+
+
+def _inches(millimetres: float) -> float:
+    return round(float(millimetres) / MM_PER_INCH, INCH_DECIMALS)
+
+
+def book_design(design_id: str) -> dict[str, Any]:
+    """Return what epy_docs declares for one book design, in inches.
+
+    Reads the ``book_<design_id>`` document profile: its ``identity``,
+    ``description``, ``page`` (width, height, bleed), ``margins`` (top,
+    bottom, inside, outside, mirror) and ``components``. The display name
+    and the type sizes are not in the profile, so they are not here.
+
+    Raises:
+        KeyError: Naming the known design ids, when epy_docs has no
+            ``book_<design_id>`` profile.
+    """
+    door = _door()
+    profile_id = f"{BOOK_PROFILE_PREFIX}{design_id}"
+    known = tuple(
+        item.removeprefix(BOOK_PROFILE_PREFIX)
+        for item in door.list_document_profile_ids()
+        if item.startswith(BOOK_PROFILE_PREFIX)
+    )
+    if design_id not in known:
+        raise KeyError(
+            f"epy_docs has no book profile {profile_id!r}; "
+            f"known designs: {', '.join(known)}"
+        )
+    profile = door.load_document_profile(profile_id)
+    page = profile["page"]
+    margins = page["margins_mm"]
+    return {
+        "identity": str(profile["layout_id"]),
+        "description": str(profile["description"]),
+        "page": {
+            "width_in": _inches(page["size_mm"]["width_mm"]),
+            "height_in": _inches(page["size_mm"]["height_mm"]),
+            "bleed_in": _inches(page["bleed_mm"]),
+        },
+        "margins": {
+            "top_in": _inches(margins["top"]),
+            "bottom_in": _inches(margins["bottom"]),
+            "inside_in": _inches(margins["inner"]),
+            "outside_in": _inches(margins["outer"]),
+            "mirror": bool(page["two_sided"]),
+        },
+        "components": dict(profile["components"]),
+    }
 
 
 def identity_palette(identity: str) -> dict[str, tuple[int, int, int]]:
