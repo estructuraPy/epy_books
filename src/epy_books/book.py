@@ -332,7 +332,13 @@ class Book:
     def to_cover(self, path: str | Path, *, design: str | None = None) -> Path:
         """Generate a front cover for the selected design."""
         selected = get_design(design) if design else self._design
-        return render_cover(self.manifest, selected, path, self._identity)
+        return render_cover(
+            self.manifest,
+            selected,
+            path,
+            self._identity,
+            self._profile.imprint,
+        )
 
     def preflight(
         self, path: str | Path, *, design: str | None = None

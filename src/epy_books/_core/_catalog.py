@@ -18,6 +18,7 @@ class BookProfile:
     description: str
     language: str
     kind: str
+    imprint: str
     design_default: str
     output_formats: tuple[str, ...]
     manuscript: dict[str, Any]
@@ -34,6 +35,7 @@ class BookProfile:
             description=str(row.get("description") or "").strip(),
             language=str(row.get("language") or "es"),
             kind=str(row.get("kind") or "general"),
+            imprint=str(row.get("imprint") or ""),
             design_default=str(row.get("design_default") or "general"),
             output_formats=tuple(
                 str(item) for item in row.get("output_formats") or ()

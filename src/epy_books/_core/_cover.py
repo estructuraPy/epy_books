@@ -49,12 +49,15 @@ def render_cover(
     design: DesignSpec,
     target: str | Path,
     identity: str,
+    imprint: str,
 ) -> Path:
     """Draw a front cover at the design's page size and save it.
 
     Colours and fonts come from the epy_docs identity, never from a
     local copy: the same book wears the same colours and letters on its
-    cover and on its pages.
+    cover and on its pages. The ``imprint`` is the publisher line the
+    profile declares; an empty one prints none, and so does an empty
+    author.
     """
     colors = docs_bridge.identity_palette(identity)
     fonts = docs_bridge.identity_fonts(identity)
@@ -96,19 +99,16 @@ def render_cover(
             draw.text((margin, y), line, font=subtitle_font, fill=ink)
             y += int(width * 0.045)
     y += int(height * 0.05)
-    draw.text(
-        (margin, y),
-        manifest.author or "Autor",
-        font=author_font,
-        fill=ink,
-    )
+    if manifest.author:
+        draw.text((margin, y), manifest.author, font=author_font, fill=ink)
 
-    draw.text(
-        (margin, height - int(height * 0.09)),
-        "Editorial Tecnologica del TEC",
-        font=imprint_font,
-        fill=secondary,
-    )
+    if imprint:
+        draw.text(
+            (margin, height - int(height * 0.09)),
+            imprint,
+            font=imprint_font,
+            fill=secondary,
+        )
     target_path = Path(target)
     target_path.parent.mkdir(parents=True, exist_ok=True)
     if target_path.suffix.lower() == ".pdf":

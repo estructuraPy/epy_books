@@ -39,6 +39,7 @@ def test_cover_follows_the_design_page_and_the_suffix(
         design,
         project / "out" / f"c{suffix}",
         design.identity,
+        "",
     )
     assert result.suffix == suffix
     assert result.stat().st_size > 0
@@ -57,6 +58,7 @@ def test_cover_with_and_without_a_subtitle(project: Path, subtitle: str):
         get_design("et_manuscrito"),
         project / "out" / "portada.png",
         "academic",
+        "",
     )
     assert result.is_file()
 
@@ -83,7 +85,56 @@ def test_cover_wears_the_identity_colours(project: Path, identity: str):
         get_design("et_manuscrito"),
         project / "out" / f"{identity}.png",
         identity,
+        "",
     )
     page = docs_bridge.identity_palette(identity)["page"]
     with Image.open(result) as image:
         assert image.getpixel((image.width - 1, image.height // 2)) == page
+
+
+def _ink_pixels(image: Image.Image, top: int, bottom: int) -> int:
+    page = image.getpixel((image.width - 1, image.height // 2))
+    return sum(
+        1
+        for y in range(top, bottom)
+        for x in range(0, image.width, 4)
+        if image.getpixel((x, y)) != page
+    )
+
+
+def test_the_imprint_is_the_one_the_profile_declares(project: Path):
+    book = Book.from_file(
+        project / "coordinacion" / "libro.json", profile_id="et_submission"
+    )
+    assert book._profile.imprint == "Editorial Tecnologica del TEC"
+    declared = render_cover(
+        book.manifest,
+        get_design("et_manuscrito"),
+        project / "out" / "with.png",
+        "academic",
+        book._profile.imprint,
+    )
+    plain = render_cover(
+        book.manifest,
+        get_design("et_manuscrito"),
+        project / "out" / "without.png",
+        "academic",
+        "",
+    )
+    with Image.open(declared) as a, Image.open(plain) as b:
+        band = (int(a.height * 0.9), int(a.height * 0.94))
+        assert _ink_pixels(a, *band) > 0
+        assert _ink_pixels(b, *band) == 0
+
+
+def test_a_cover_without_an_author_prints_none(project: Path):
+    book = _book(project)
+    book.manifest.author = ""
+    result = render_cover(
+        book.manifest,
+        get_design("et_manuscrito"),
+        project / "out" / "anon.png",
+        "academic",
+        "",
+    )
+    assert result.is_file()

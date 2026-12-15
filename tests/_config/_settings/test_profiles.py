@@ -24,3 +24,12 @@ def test_each_profile_declares_its_outputs(row):
     assert profile.name == row["name"]
     assert list(profile.output_formats) == row["output_formats"]
     assert profile.output_formats
+
+
+@pytest.mark.parametrize("row", _ROWS, ids=[row["id"] for row in _ROWS])
+def test_each_profile_declares_its_imprint(row):
+    assert get_profile(row["id"]).imprint == row["imprint"]
+
+
+def test_only_the_editorial_submission_profile_prints_an_imprint():
+    assert {row["id"] for row in _ROWS if row["imprint"]} == {"et_submission"}
