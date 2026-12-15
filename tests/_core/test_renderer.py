@@ -23,7 +23,12 @@ def test_renderer_refuses_an_unsupported_format_and_a_missing_file(
     project: Path,
 ):
     book = Book.from_file(project / "coordinacion" / "libro.json")
-    renderer = BookRenderer(book.manifest, get_design("aec_ingenieria"))
+    renderer = BookRenderer(
+        book.manifest,
+        get_design("aec_ingenieria"),
+        identity="academic",
+        page_format="standard",
+    )
     with pytest.raises(RenderError):
         renderer.render(project / "out", formats=("x",))
     with pytest.raises(RenderError):
@@ -33,7 +38,10 @@ def test_renderer_refuses_an_unsupported_format_and_a_missing_file(
 def test_renderer_notes_and_missing_chapter(project: Path):
     book = Book.from_file(project / "coordinacion" / "libro.json")
     renderer = _renderer.BookRenderer(
-        book.manifest, get_design("et_manuscrito")
+        book.manifest,
+        get_design("et_manuscrito"),
+        identity="academic",
+        page_format="standard",
     )
     assert renderer.notes == []
     book.manifest.chapters[0].source.unlink()
@@ -44,7 +52,10 @@ def test_renderer_notes_and_missing_chapter(project: Path):
 def test_renderer_delegates(project: Path, monkeypatch):
     book = Book.from_file(project / "coordinacion" / "libro.json")
     renderer = _renderer.BookRenderer(
-        book.manifest, get_design("et_manuscrito")
+        book.manifest,
+        get_design("et_manuscrito"),
+        identity="academic",
+        page_format="standard",
     )
 
     def fake(*args, **kwargs):
@@ -61,7 +72,12 @@ def test_stage_figures(project: Path):
     figures.mkdir(parents=True)
     (figures / "x.png").write_bytes(b"image")
     book = Book.from_file(project / "coordinacion" / "libro.json")
-    renderer = BookRenderer(book.manifest, get_design("aec_ingenieria"))
+    renderer = BookRenderer(
+        book.manifest,
+        get_design("aec_ingenieria"),
+        identity="academic",
+        page_format="standard",
+    )
     output = project / "out"
     staged = renderer._stage_figures("![x](../figuras/x.png)", output)
     assert staged == "![x](figuras/x.png)"
@@ -86,6 +102,8 @@ def test_renderer_bibliography_and_index(project: Path, monkeypatch):
     renderer = BookRenderer(
         book.manifest,
         get_design("aec_ingenieria"),
+        identity="academic",
+        page_format="standard",
     )
     renderer.render(project / "out", formats=("pdf",))
     assert "Referencias" in captured["markdown"]
@@ -94,7 +112,12 @@ def test_renderer_bibliography_and_index(project: Path, monkeypatch):
 
 def test_renderer_docs_unavailable(project: Path, monkeypatch):
     book = Book.from_file(project / "coordinacion" / "libro.json")
-    renderer = BookRenderer(book.manifest, get_design("aec_ingenieria"))
+    renderer = BookRenderer(
+        book.manifest,
+        get_design("aec_ingenieria"),
+        identity="academic",
+        page_format="standard",
+    )
 
     def fail(*args, **kwargs):
         raise DocsUnavailableError("x")

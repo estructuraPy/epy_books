@@ -22,7 +22,7 @@ def test_every_row_is_listed_by_the_catalog():
 def test_each_design_is_complete(row):
     design = get_design(row["id"])
     assert design.name == row["name"]
-    assert design.layout_style == row["layout_style"]
+    assert design.identity == row["identity"]
     assert design.page_size == (
         row["page"]["width_in"],
         row["page"]["height_in"],
@@ -35,4 +35,12 @@ def test_each_design_is_complete(row):
         "mirror",
     }
     assert {"running_head", "index"} <= set(row["components"])
-    assert set(row["palette"]) >= {"ink", "accent", "paper"}
+    assert "palette" not in row
+    assert not {k for k in row["typography"] if k.endswith("_family")}
+
+
+def test_every_design_names_an_identity_the_owner_publishes():
+    from epy_books.epy_suite_connect._adapters import docs_bridge
+
+    known = set(docs_bridge.list_identities())
+    assert {row["identity"] for row in _ROWS} <= known

@@ -63,3 +63,15 @@ def test_preflight_branches(tmp_path):
     result = preflight_pdf(blank, get_design("aec_ingenieria"))
     assert any("blanco" in item for item in result.failures)
     assert result.warnings
+
+
+def test_a_composed_format_skips_the_design_geometry(tmp_path: Path):
+    pdf = tmp_path / "format.pdf"
+    document = pymupdf.open()
+    page = document.new_page(width=504, height=720)
+    page.insert_text((72, 72), "Contenido")
+    document.save(pdf)
+    document.close()
+    design = get_design("aec_ingenieria")
+    assert not preflight_pdf(pdf, design).ok
+    assert preflight_pdf(pdf, design, check_geometry=False).ok

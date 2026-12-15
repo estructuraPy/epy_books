@@ -71,10 +71,15 @@ class BookRenderer:
         manifest: BookManifest,
         design: DesignSpec,
         bodies: Mapping[str, str] | None = None,
+        *,
+        identity: str,
+        page_format: str,
     ) -> None:
-        """Bind the manifest, design and optional stored bodies."""
+        """Bind the manifest, design, appearance and optional stored bodies."""
         self.manifest = manifest
         self.design = design
+        self.identity = identity
+        self.page_format = page_format
         self.bodies = bodies
         self.notes: list[str] = []
 
@@ -111,6 +116,8 @@ class BookRenderer:
                     author=author,
                     language=self.manifest.language,
                     design=self.design,
+                    identity=self.identity,
+                    page_format=self.page_format,
                     formats=supported,
                     bibliography=_bibliography(self.manifest),
                     csl=_csl(),

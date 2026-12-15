@@ -25,6 +25,7 @@ from epy_books._core._preflight import PreflightResult, preflight_pdf
 from epy_books._core._renderer import BookRenderer
 from epy_books._core._store import BookStore, StoreError
 from epy_books._core._validation import ValidationResult, validate_book
+from epy_books.epy_suite_connect._adapters import docs_bridge
 
 CONTENT_GATE_CODES = frozenset(
     {
@@ -70,12 +71,21 @@ class Book:
         profile_id: str | None = None,
         design_id: str | None = None,
         store: BookStore | None = None,
+        identity: str | None = None,
+        page_format: str | None = None,
     ) -> None:
-        """Build a book from a parsed manifest."""
+        """Build a book from a parsed manifest.
+
+        ``identity`` and ``page_format`` are ids published by epy_docs;
+        omitted, the book wears its design's identity on the standard
+        page.
+        """
         self.manifest = manifest
         self.store = store
         self._profile = get_profile(profile_id or _default_profile())
         self._design = get_design(design_id or self._profile.design_default)
+        self._identity = identity or self._design.identity
+        self._page_format = page_format or docs_bridge.STANDARD_FORMAT
 
     @property
     def profile_id(self) -> str:
@@ -86,6 +96,40 @@ class Book:
     def design_id(self) -> str:
         """Return the active design id."""
         return self._design.id
+
+    @property
+    def identity(self) -> str:
+        """Return the epy_docs identity the book is rendered with."""
+        return self._identity
+
+    @property
+    def page_format(self) -> str:
+        """Return the page format (``standard`` or a composed format)."""
+        return self._page_format
+
+    def apply_appearance(
+        self, identity: str, page_format: str
+    ) -> None:
+        """Choose the identity and page format, and persist them when possible.
+
+        Raises:
+            ValueError: Naming the known ids, when either is not one
+                epy_docs publishes.
+        """
+        for kind, wanted, known in (
+            ("identity", identity, docs_bridge.list_identities()),
+            ("page format", page_format, docs_bridge.list_page_formats()),
+        ):
+            if wanted not in known:
+                raise ValueError(
+                    f"unknown {kind} {wanted!r}; known: {', '.join(known)}"
+                )
+        self._identity = identity
+        self._page_format = page_format
+        if self.store is not None:
+            self.store.set_meta("identity", identity)
+            self.store.set_meta("page_format", page_format)
+            self.store.minigit.commit(f"appearance {identity} {page_format}")
 
     @classmethod
     def from_file(
@@ -109,6 +153,8 @@ class Book:
                 profile_id=store.get_meta("profile_id") or profile_id,
                 design_id=(str(design["design_id"]) if design else design_id),
                 store=store,
+                identity=store.get_meta("identity") or None,
+                page_format=store.get_meta("page_format") or None,
             )
         if source.suffix.lower() == ARCHIVE_SUFFIX:
             raise ValueError(
@@ -157,7 +203,12 @@ class Book:
     def render_notes(self, design_id: str, fmt: str) -> list[str]:
         """Return the gaps a render would report without writing files."""
         design = get_design(design_id)
-        renderer = BookRenderer(self.manifest, design)
+        renderer = BookRenderer(
+            self.manifest,
+            design,
+            identity=self._identity,
+            page_format=self._page_format,
+        )
         return renderer.notes
 
     def text_for(self, source: str | Path) -> str:
@@ -191,6 +242,8 @@ class Book:
         *,
         design_id: str | None,
         formats: tuple[str, ...],
+        identity: str | None = None,
+        page_format: str | None = None,
     ) -> dict[str, Path]:
         blocked = [
             item for item in self.validate() if item.code in CONTENT_GATE_CODES
@@ -203,7 +256,11 @@ class Book:
         design = get_design(design_id) if design_id else self._design
         with tempfile.TemporaryDirectory(prefix="epy_books_") as hold:
             produced = BookRenderer(
-                self.manifest, design, bodies=self._bodies()
+                self.manifest,
+                design,
+                bodies=self._bodies(),
+                identity=identity or self._identity,
+                page_format=page_format or self._page_format,
             ).render(hold, formats=formats)
             delivered: dict[str, Path] = {}
             for fmt in formats:
@@ -275,14 +332,18 @@ class Book:
     def to_cover(self, path: str | Path, *, design: str | None = None) -> Path:
         """Generate a front cover for the selected design."""
         selected = get_design(design) if design else self._design
-        return render_cover(self.manifest, selected, path)
+        return render_cover(self.manifest, selected, path, self._identity)
 
     def preflight(
         self, path: str | Path, *, design: str | None = None
     ) -> PreflightResult:
         """Check a rendered PDF against the selected design."""
         selected = get_design(design) if design else self._design
-        return preflight_pdf(path, selected)
+        return preflight_pdf(
+            path,
+            selected,
+            check_geometry=self._page_format == docs_bridge.STANDARD_FORMAT,
+        )
 
     def to_manuscript(self, path: str | Path) -> Path:
         """Render the plain manuscript document."""
@@ -290,6 +351,8 @@ class Book:
             Path(path),
             design_id="et_manuscrito",
             formats=("docx",),
+            identity=get_design("et_manuscrito").identity,
+            page_format=docs_bridge.STANDARD_FORMAT,
         )
         rendered = result.get("docx")
         if rendered is None:

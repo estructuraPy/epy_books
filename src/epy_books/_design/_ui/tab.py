@@ -25,6 +25,7 @@ from PySide6.QtWidgets import (
 from epy_books import Book, DesignSpec, available_designs, available_profiles
 from epy_books._core import _i18n as i18n
 from epy_books._design._ui.design_dialog import DesignDialog
+from epy_books.epy_suite_connect._adapters import docs_bridge
 
 
 class BookTab(QWidget):
@@ -56,11 +57,30 @@ class BookTab(QWidget):
             max(0, self.design.findData(self.book.design_id))
         )
 
+        self.identity = QComboBox()
+        for identity_id in docs_bridge.list_identities():
+            self.identity.addItem(identity_id, identity_id)
+        self.identity.setCurrentIndex(
+            self.identity.findData(self.book.identity)
+        )
+        self.page_format = QComboBox()
+        for format_id in docs_bridge.list_page_formats():
+            self.page_format.addItem(format_id, format_id)
+        self.page_format.setCurrentIndex(
+            self.page_format.findData(self.book.page_format)
+        )
+        self.identity.currentIndexChanged.connect(self._apply_appearance)
+        self.page_format.currentIndexChanged.connect(self._apply_appearance)
+
         controls = QHBoxLayout()
         controls.addWidget(self._lbl("Profile"))
         controls.addWidget(self.profile)
         controls.addWidget(self._lbl("Design"))
         controls.addWidget(self.design)
+        controls.addWidget(self._lbl("Identity"))
+        controls.addWidget(self.identity)
+        controls.addWidget(self._lbl("Page format"))
+        controls.addWidget(self.page_format)
 
         self.chapters = QTableWidget(0, 3)
         self.chapters.setHorizontalHeaderLabels(
@@ -125,6 +145,12 @@ class BookTab(QWidget):
             ["#", i18n.tr("Chapter"), i18n.tr("File")]
         )
 
+    def _apply_appearance(self) -> None:
+        self.book.apply_appearance(
+            str(self.identity.currentData()),
+            str(self.page_format.currentData()),
+        )
+
     def _show_chapter(self) -> None:
         row = self.chapters.currentRow()
         if row < 0 or row >= len(self.book.manifest.chapters):
@@ -169,7 +195,7 @@ class BookTab(QWidget):
                 "id": current.id,
                 "name": current.name,
                 "description": current.description,
-                "layout_style": current.layout_style,
+                "identity": current.identity,
             }
         )
         self.book.apply_design(updated)

@@ -58,6 +58,7 @@ def test_catalog_validation_and_rows(monkeypatch):
             {
                 "id": "x",
                 "name": " ",
+                "identity": "academic",
                 "page": {"width_in": 1, "height_in": 1},
                 "typography": {"body_size_pt": 10},
             }
@@ -87,12 +88,13 @@ def test_profile_validation_errors():
 
 def test_design_validation_errors():
     with pytest.raises(ValueError):
-        DesignSpec.from_row({"id": "", "name": "x"})
+        DesignSpec.from_row({"id": "", "name": "x", "identity": "academic"})
     with pytest.raises(ValueError):
         DesignSpec.from_row(
             {
                 "id": "x",
                 "name": "x",
+                "identity": "academic",
                 "page": {"width_in": 0, "height_in": 1},
             }
         )
@@ -101,6 +103,7 @@ def test_design_validation_errors():
             {
                 "id": "x",
                 "name": "x",
+                "identity": "academic",
                 "page": {"width_in": 1, "height_in": 1},
                 "margins": {"top_in": -1},
                 "typography": {"body_size_pt": 10},
@@ -111,6 +114,7 @@ def test_design_validation_errors():
             {
                 "id": "x",
                 "name": "x",
+                "identity": "academic",
                 "page": {"width_in": 1, "height_in": 1},
                 "typography": {"body_size_pt": 0},
             }

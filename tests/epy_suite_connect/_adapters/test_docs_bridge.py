@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
@@ -31,31 +32,58 @@ class _Writer:
 
 class _FakeDocs:
     DocumentWriter = _Writer
+    BookDesign = SimpleNamespace(from_mapping=lambda data: data)
 
 
-def test_docs_available(monkeypatch):
-    from types import SimpleNamespace
-
+def test_docs_available_asks_the_shared_route(monkeypatch):
+    seen = []
     monkeypatch.setattr(
-        docs_bridge,
-        "importlib",
-        SimpleNamespace(import_module=lambda name: object()),
+        docs_bridge, "available", lambda engine: seen.append(engine) or True
     )
     assert docs_bridge.epy_docs_available() is True
+    assert seen == ["docs"]
 
 
-def test_docs_not_available(monkeypatch):
-    from types import SimpleNamespace
+def test_docs_unavailable_is_the_family_error(monkeypatch):
+    def refuse(module, *, why):
+        raise docs_bridge.DocsUnavailableError(f"{why} needs {module}")
 
-    def _raise(name):
-        raise ImportError(name)
+    monkeypatch.setattr(docs_bridge, "load_backend", refuse)
+    with pytest.raises(docs_bridge.DocsUnavailableError, match="epy_docs"):
+        docs_bridge._docs()
 
-    monkeypatch.setattr(
-        docs_bridge,
-        "importlib",
-        SimpleNamespace(import_module=_raise),
-    )
-    assert docs_bridge.epy_docs_available() is False
+
+def test_identities_are_the_ones_epy_docs_publishes():
+    ids = docs_bridge.list_identities()
+    assert {
+        "corporate",
+        "professional",
+        "handwritten",
+        "creative",
+        "classic",
+    } <= set(ids)
+    assert "quotation" not in ids
+
+
+def test_page_formats_are_the_standard_page_plus_the_composed_formats():
+    formats = docs_bridge.list_page_formats()
+    assert formats[0] == docs_bridge.STANDARD_FORMAT
+    assert set(formats[1:]) == {
+        "comic",
+        "letter",
+        "magazine",
+        "memo",
+        "quotation",
+    }
+
+
+def test_identity_palette_and_fonts_come_from_the_owner():
+    palette = docs_bridge.identity_palette("creative")
+    assert set(palette) == {"page", "ink", "h1", "accent"}
+    assert palette["page"] == (250, 243, 228)
+    fonts = docs_bridge.identity_fonts("handwritten")
+    assert set(fonts) == {"heading", "heading_bold", "body", "body_bold"}
+    assert all(path.is_file() for path in fonts.values())
 
 
 def test_render_book_delegates(project: Path, monkeypatch):
@@ -67,28 +95,14 @@ def test_render_book_delegates(project: Path, monkeypatch):
         author="Autor",
         language="es",
         design=get_design("aec_ingenieria"),
+        identity="classic",
+        page_format="standard",
         formats=("pdf", "docx"),
     )
     pdf = result["pdf"]
     assert pdf is not None
     assert pdf.name == "libro.pdf"
     assert (project / "out" / "libro_completo.md").is_file()
-
-
-def test_docs_unavailable_branch(monkeypatch):
-    import importlib
-
-    real = importlib.import_module
-
-    def fake(name):
-        if name == "epy_docs":
-            raise ImportError("blocked")
-        return real(name)
-
-    monkeypatch.setattr(importlib, "import_module", fake)
-    assert docs_bridge.epy_docs_available() is False
-    with pytest.raises(docs_bridge.DocsUnavailableError):
-        docs_bridge._docs()
 
 
 def test_render_book_reports_missing_docs(project: Path, monkeypatch):
@@ -104,5 +118,71 @@ def test_render_book_reports_missing_docs(project: Path, monkeypatch):
             author="Autor",
             language="es",
             design=get_design("aec_ingenieria"),
+            identity="classic",
+            page_format="standard",
             formats=("pdf",),
         )
+
+
+def _render(project, monkeypatch, identity, page_format):
+    writers = []
+
+    class _Recording(_Writer):
+        def __init__(self, **kwargs):
+            super().__init__(**kwargs)
+            writers.append(self)
+
+    class _Docs:
+        DocumentWriter = _Recording
+        BookDesign = SimpleNamespace(
+            from_mapping=lambda data: ("design", data)
+        )
+
+    monkeypatch.setattr(docs_bridge, "_docs", lambda: _Docs)
+    docs_bridge.render_book(
+        "# Libro",
+        project / "out",
+        title="Libro",
+        author="Autor",
+        language="es",
+        design=get_design("aec_ingenieria"),
+        identity=identity,
+        page_format=page_format,
+        formats=("pdf",),
+    )
+    return writers[0].kwargs
+
+
+def test_standard_page_carries_the_design_and_the_identity(
+    project, monkeypatch
+):
+    kwargs = _render(project, monkeypatch, "handwritten", "standard")
+    assert kwargs["document_type"] == "book"
+    assert kwargs["layout_style"] == "handwritten"
+    kind, payload = kwargs["design"]
+    assert kind == "design"
+    assert payload["layout_style"] == "handwritten"
+    assert payload["design_id"] == "aec_ingenieria"
+
+
+def test_composed_format_owns_its_page_so_no_design_geometry(
+    project, monkeypatch
+):
+    kwargs = _render(project, monkeypatch, "creative", "magazine")
+    assert kwargs["document_type"] == "magazine"
+    assert kwargs["layout_style"] == "creative"
+    assert kwargs["design"] is None
+
+
+@pytest.mark.parametrize(
+    ("identity", "page_format", "kind"),
+    [
+        ("quotation", "standard", "identity"),
+        ("classic", "poster", "page format"),
+    ],
+)
+def test_unknown_ids_are_refused_by_name(
+    project, monkeypatch, identity, page_format, kind
+):
+    with pytest.raises(ValueError, match=f"unknown {kind}"):
+        _render(project, monkeypatch, identity, page_format)

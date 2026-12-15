@@ -8,27 +8,13 @@ from PIL import Image, ImageDraw, ImageFont
 
 from epy_books._core._catalog import DesignSpec
 from epy_books._core._manifest import BookManifest
+from epy_books.epy_suite_connect._adapters import docs_bridge
 
 _DPI = 300
-_FONT_CANDIDATES = (
-    r"C:\Windows\Fonts\arial.ttf",
-    r"C:\Windows\Fonts\calibri.ttf",
-    "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
-)
-_BOLD_FONT_CANDIDATES = (
-    r"C:\Windows\Fonts\arialbd.ttf",
-    "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
-)
 
 
-def _font(size: int, *, bold: bool = False) -> ImageFont.FreeTypeFont:
-    candidates = _BOLD_FONT_CANDIDATES if bold else _FONT_CANDIDATES
-    for candidate in candidates:
-        if Path(candidate).is_file():
-            return ImageFont.truetype(candidate, size)
-    raise FileNotFoundError(
-        "no cover font installed; looked for " + ", ".join(candidates)
-    )
+def _font(path: Path, size: int) -> ImageFont.FreeTypeFont:
+    return ImageFont.truetype(str(path), size)
 
 
 def _hex(color: list[int] | tuple[int, ...]) -> str:
@@ -62,16 +48,24 @@ def render_cover(
     manifest: BookManifest,
     design: DesignSpec,
     target: str | Path,
+    identity: str,
 ) -> Path:
-    """Draw a front cover at the design's page size and save it."""
+    """Draw a front cover at the design's page size and save it.
+
+    Colours and fonts come from the epy_docs identity, never from a
+    local copy: the same book wears the same colours and letters on its
+    cover and on its pages.
+    """
+    colors = docs_bridge.identity_palette(identity)
+    fonts = docs_bridge.identity_fonts(identity)
     width = int(design.page_size[0] * _DPI)
     height = int(design.page_size[1] * _DPI)
-    paper = _hex(design.palette.get("paper", [255] * 3))
+    paper = _hex(colors["page"])
     image = Image.new("RGB", (width, height), paper)
     draw = ImageDraw.Draw(image)
-    accent = _hex(design.palette.get("accent", [0, 36, 63]))
-    secondary = _hex(design.palette.get("secondary", [87, 106, 61]))
-    ink = _hex(design.palette.get("ink", [10, 10, 10]))
+    accent = _hex(colors["h1"])
+    secondary = _hex(colors["accent"])
+    ink = _hex(colors["ink"])
     margin = int(width * 0.11)
 
     draw.rectangle((0, 0, width, int(height * 0.035)), fill=accent)
@@ -85,10 +79,10 @@ def render_cover(
         fill=secondary,
     )
 
-    title_font = _font(int(width * 0.075), bold=True)
-    subtitle_font = _font(int(width * 0.035))
-    author_font = _font(int(width * 0.028))
-    imprint_font = _font(int(width * 0.018))
+    title_font = _font(fonts["heading_bold"], int(width * 0.075))
+    subtitle_font = _font(fonts["body"], int(width * 0.035))
+    author_font = _font(fonts["body"], int(width * 0.028))
+    imprint_font = _font(fonts["body"], int(width * 0.018))
 
     y = int(height * 0.18)
     for line in _wrap(draw, manifest.title, title_font, width - 2 * margin):

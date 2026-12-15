@@ -60,6 +60,8 @@ _ES = {
     "Could not open: {error}": "No se pudo abrir: {error}",
     "Profile": "Perfil",
     "Design": "Diseño",
+    "Identity": "Identidad",
+    "Page format": "Formato de página",
     "Chapter": "Capítulo",
     "Export PDF": "Exportar PDF",
     "Design...": "Diseño...",

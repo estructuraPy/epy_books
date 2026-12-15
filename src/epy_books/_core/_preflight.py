@@ -30,8 +30,13 @@ def preflight_pdf(
     design: DesignSpec,
     *,
     allowed_blank: set[int] | None = None,
+    check_geometry: bool = True,
 ) -> PreflightResult:
-    """Check page geometry, blank pages and embedded fonts."""
+    """Check page geometry, blank pages and embedded fonts.
+
+    ``check_geometry`` is off for a composed page format, which owns its
+    page size instead of taking the design's trim.
+    """
     target = Path(path)
     allowed = allowed_blank or set()
     failures: list[str] = []
@@ -41,7 +46,8 @@ def preflight_pdf(
         if pages == 0:
             return PreflightResult(target, 0, ("el PDF no tiene páginas",), ())
         expected = (design.page_size[0] * 72, design.page_size[1] * 72)
-        for index, page in enumerate(document.pages(), 1):
+        measured = document.pages() if check_geometry else ()
+        for index, page in enumerate(measured, 1):
             actual = (round(page.rect.width, 1), round(page.rect.height, 1))
             if abs(actual[0] - expected[0]) > 1:
                 failures.append(

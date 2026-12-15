@@ -296,7 +296,11 @@ def test_render_uses_store_bodies(project: Path):
         reopened.manifest.chapters[0].source
     )
     renderer = BookRenderer(
-        reopened.manifest, get_design("et_manuscrito"), bodies=bodies
+        reopened.manifest,
+        get_design("et_manuscrito"),
+        bodies=bodies,
+        identity="academic",
+        page_format="standard",
     )
     assert renderer.bodies is bodies
 
@@ -335,3 +339,82 @@ def test_drafted_files_names_the_missing_drafts(
         target.mkdir()
     with pytest.raises(FileNotFoundError, match="no drafted Markdown"):
         book.drafted_files()
+
+
+def test_appearance_defaults_to_the_design_identity_on_the_standard_page(
+    project: Path,
+):
+    book = Book.from_file(project / "coordinacion" / "libro.json")
+    assert book.identity == book.design(book.design_id).identity
+    assert book.page_format == "standard"
+
+
+def test_appearance_without_a_store_changes_only_the_book(project: Path):
+    book = Book.from_file(project / "coordinacion" / "libro.json")
+    book.apply_appearance("handwritten", "comic")
+    assert (book.identity, book.page_format) == ("handwritten", "comic")
+
+
+def test_appearance_is_persisted_in_the_store_and_reopened(project: Path):
+    book = Book.from_file(project / "coordinacion" / "libro.json")
+    target = project / "coordinacion" / "apariencia.kepy"
+    book.to_store(target)
+    book.apply_appearance("creative", "magazine")
+    book.close()
+    reopened = Book.from_file(target)
+    assert (reopened.identity, reopened.page_format) == (
+        "creative",
+        "magazine",
+    )
+    reopened.close()
+
+
+@pytest.mark.parametrize(
+    ("identity", "page_format", "kind"),
+    [
+        ("quotation", "standard", "identity"),
+        ("classic", "poster", "page format"),
+    ],
+)
+def test_appearance_refuses_unknown_ids_by_name(
+    project: Path, identity, page_format, kind
+):
+    book = Book.from_file(project / "coordinacion" / "libro.json")
+    with pytest.raises(ValueError, match=f"unknown {kind}"):
+        book.apply_appearance(identity, page_format)
+    assert book.page_format == "standard"
+
+
+def test_the_manuscript_is_always_the_plain_standard_page(
+    project: Path, monkeypatch
+):
+    book = Book.from_file(project / "coordinacion" / "libro.json")
+    book.apply_appearance("creative", "comic")
+    seen = {}
+
+    def fake(
+        self, target, *, design_id, formats, identity=None, page_format=None
+    ):
+        seen.update(identity=identity, page_format=page_format)
+        docx = project / "m.docx"
+        docx.write_bytes(b"x")
+        return {"docx": docx}
+
+    monkeypatch.setattr(Book, "_render_to", fake)
+    monkeypatch.setattr("epy_books.book.format_manuscript", lambda path: path)
+    book.to_manuscript(project / "m")
+    assert seen == {"identity": "academic", "page_format": "standard"}
+
+
+def test_preflight_skips_the_design_trim_for_a_composed_format(
+    project: Path, monkeypatch
+):
+    book = Book.from_file(project / "coordinacion" / "libro.json")
+    book.apply_appearance("classic", "memo")
+    seen = {}
+    monkeypatch.setattr(
+        "epy_books.book.preflight_pdf",
+        lambda path, design, check_geometry: seen.update(check=check_geometry),
+    )
+    book.preflight(project / "x.pdf")
+    assert seen == {"check": False}

@@ -67,16 +67,19 @@ class BookProfile:
 
 @dataclass(frozen=True)
 class DesignSpec:
-    """One interior design: page, margins, typography and components."""
+    """One interior design: page, margins, type sizes and components.
+
+    Colours, fonts and decorations are NOT here: ``identity`` names the
+    epy_docs identity that owns them.
+    """
 
     id: str
     name: str
     description: str
-    layout_style: str
+    identity: str
     page: dict[str, Any]
     margins: dict[str, Any]
     typography: dict[str, Any]
-    palette: dict[str, Any]
     components: dict[str, Any]
 
     @classmethod
@@ -86,11 +89,10 @@ class DesignSpec:
             id=str(row["id"]).strip(),
             name=str(row.get("name") or row["id"]).strip(),
             description=str(row.get("description") or "").strip(),
-            layout_style=str(row.get("layout_style") or "academic"),
+            identity=str(row["identity"]),
             page=cast("dict[str, Any]", row.get("page") or {}),
             margins=cast("dict[str, Any]", row.get("margins") or {}),
             typography=cast("dict[str, Any]", row.get("typography") or {}),
-            palette=cast("dict[str, Any]", row.get("palette") or {}),
             components=cast("dict[str, Any]", row.get("components") or {}),
         )
         design.validate()
@@ -129,11 +131,10 @@ class DesignSpec:
         """Return the public BookDesign payload consumed by epy_docs."""
         return {
             "design_id": self.id,
-            "layout_style": self.layout_style,
+            "layout_style": self.identity,
             "page": dict(self.page),
             "margins": dict(self.margins),
             "typography": dict(self.typography),
-            "palette": dict(self.palette),
             "components": dict(self.components),
         }
 

@@ -151,3 +151,25 @@ def test_export_reports_the_outcome(tab, boxes, monkeypatch, tmp_path, fails):
     assert (kind, text) == (
         ("critical", "boom") if fails else ("information", "PDF generado.")
     )
+
+
+def test_tab_offers_every_identity_and_page_format_of_the_owner(tab):
+    from epy_books.epy_suite_connect._adapters import docs_bridge
+
+    assert [
+        tab.identity.itemData(i) for i in range(tab.identity.count())
+    ] == list(docs_bridge.list_identities())
+    assert [
+        tab.page_format.itemData(i) for i in range(tab.page_format.count())
+    ] == list(docs_bridge.list_page_formats())
+    assert tab.identity.currentData() == tab.book.identity
+    assert tab.page_format.currentData() == tab.book.page_format
+
+
+def test_choosing_an_identity_and_a_format_updates_the_book(tab):
+    tab.identity.setCurrentIndex(tab.identity.findData("handwritten"))
+    tab.page_format.setCurrentIndex(tab.page_format.findData("magazine"))
+    assert (tab.book.identity, tab.book.page_format) == (
+        "handwritten",
+        "magazine",
+    )
