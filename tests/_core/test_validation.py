@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import ast
+import re
 from dataclasses import replace
 from pathlib import Path
 from typing import cast
@@ -214,3 +216,20 @@ def test_validation_extra_branches(tmp_path):
 
 def test_text_of_a_directory_is_empty(tmp_path):
     assert _validation._text(tmp_path) == ""
+
+
+def test_validation_messages_have_no_unaccented_spanish() -> None:
+    """Owner rule: the validator messages carry their accents."""
+    forms = {
+        "titulo", "capitulo", "capitulos", "diseno", "margenes", "declaracion",
+        "vacio", "indice", "analitico", "raiz",
+    }  # fmt: skip
+    tree = ast.parse(Path(_validation.__file__).read_text(encoding="utf-8"))
+    offenders = [
+        node.value
+        for node in ast.walk(tree)
+        if isinstance(node, ast.Constant)
+        and isinstance(node.value, str)
+        and forms & {w.lower() for w in re.findall(r"[^\W\d_]+", node.value)}
+    ]
+    assert offenders == []

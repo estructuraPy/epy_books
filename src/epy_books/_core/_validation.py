@@ -125,7 +125,7 @@ def validate_book(
     result = ValidationResult(profile.id, profile.name)
     if not title.strip():
         result.add(
-            "title.missing", Severity.ERROR, "El libro no tiene titulo."
+            "title.missing", Severity.ERROR, "El libro no tiene título."
         )
     if not author.strip():
         result.add(
@@ -135,7 +135,7 @@ def validate_book(
         result.add(
             "chapters.missing",
             Severity.ERROR,
-            "El libro no tiene capitulos.",
+            "El libro no tiene capítulos.",
         )
     for chapter in chapters:
         stored = documents.get(str(chapter)) if documents else None
@@ -143,7 +143,7 @@ def validate_book(
             result.add(
                 "chapter.missing",
                 Severity.ERROR,
-                f"Falta el capitulo: {chapter}",
+                f"Falta el capítulo: {chapter}",
             )
             continue
         text = stored if stored is not None else _text(chapter)
@@ -151,7 +151,7 @@ def validate_book(
             result.add(
                 "chapter.empty",
                 Severity.ERROR,
-                f"El capitulo esta vacio: {chapter.name}",
+                f"El capítulo está vacío: {chapter.name}",
             )
         if "TODO" in text or "TBD" in text:
             result.add(
@@ -210,7 +210,7 @@ def validate_book(
         result.add(
             "design.mirror",
             Severity.WARNING,
-            "El diseno declara margenes espejados pero no los activa.",
+            "El diseño declara márgenes espejados pero no los activa.",
         )
     publication = publication or {}
     requirements = profile.validation
@@ -220,7 +220,7 @@ def validate_book(
         result.add(
             "publication.ai_declaration",
             Severity.ERROR,
-            "Falta la declaracion de uso de IA.",
+            "Falta la declaración de uso de IA.",
         )
     if requirements.get("require_permissions") and not publication.get(
         "permissions"
@@ -234,7 +234,7 @@ def validate_book(
         result.add(
             "publication.isbn",
             Severity.ERROR,
-            "El perfil exige ISBN impreso y no esta asignado.",
+            "El perfil exige ISBN impreso y no está asignado.",
         )
     if requirements.get("require_index") and not design.components.get(
         "index", False
@@ -242,12 +242,12 @@ def validate_book(
         result.add(
             "publication.index",
             Severity.WARNING,
-            "El perfil pide indice analitico.",
+            "El perfil pide índice analítico.",
         )
     if not root.is_dir():
         result.add(
             "project.root",
             Severity.ERROR,
-            f"La raiz del proyecto no existe: {root}",
+            f"La raíz del proyecto no existe: {root}",
         )
     return result
