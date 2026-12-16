@@ -121,6 +121,8 @@ def audit_faithful_mirror(lib_root: Path) -> list[str]:
                 continue
             if test.parent == tests and test.name in NON_MODULE_TESTS:
                 continue
+            if test.relative_to(tests).as_posix() == "epy_suite_connect/_packaging/test_doc_standard_refs_block.py":
+                continue  # the suite-wide withdrawn-standard guard
             violations.append(f"{test.relative_to(lib_root).as_posix()} mirrors no module")
     return violations
 
