@@ -418,3 +418,33 @@ def test_preflight_skips_the_design_trim_for_a_composed_format(
     )
     book.preflight(project / "x.pdf")
     assert seen == {"check": False}
+
+
+def test_append_to_chapter_rewrites_the_file_of_a_book_on_disk(project: Path):
+    book = Book.from_file(project / "coordinacion" / "libro.json")
+    chapter = book.manifest.chapters[0].source
+    book.append_to_chapter(chapter, "```flowchart\na --> b\n```")
+    text = chapter.read_text(encoding="utf-8")
+    assert text.startswith("# Capitulo uno")
+    assert text.rstrip().endswith("```flowchart\na --> b\n```")
+
+
+def test_append_to_chapter_of_a_stored_book_adds_a_version(
+    project: Path, tmp_path: Path
+):
+    book = Book.from_file(project / "coordinacion" / "libro.json")
+    kepy = book.to_store(tmp_path / "libro.kepy")
+    stored = Book.from_file(kepy)
+    chapter = stored.manifest.chapters[0].source
+    stored.append_to_chapter(chapter, "BLOCK", message="diagram")
+    assert stored.text_for(chapter).rstrip().endswith("BLOCK")
+    assert chapter.read_text(encoding="utf-8").rstrip().endswith(
+        "Texto del capitulo."
+    )
+    stored.close()
+
+
+def test_append_to_a_missing_chapter_names_the_file(project: Path):
+    book = Book.from_file(project / "coordinacion" / "libro.json")
+    with pytest.raises(FileNotFoundError, match="nope.md"):
+        book.append_to_chapter(project / "nope.md", "x")

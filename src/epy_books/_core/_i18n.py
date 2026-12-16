@@ -105,6 +105,12 @@ _ES = {
     "Running heads": "Encabezados corrientes",
     "Analytic index": "Índice analítico",
     "Letter 8.5 x 11": "Carta 8.5 x 11",
+    "Insert": "Insertar",
+    "Insert diagram...": "Insertar diagrama...",
+    "Insert diagram": "Insertar diagrama",
+    "Select the chapter that receives the diagram.": (
+        "Seleccione el capítulo que recibe el diagrama."
+    ),
 }
 
 

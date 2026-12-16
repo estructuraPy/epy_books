@@ -3,7 +3,8 @@ from __future__ import annotations
 from pathlib import Path
 
 import pytest
-from PySide6.QtWidgets import QDialog, QFileDialog, QMessageBox
+from epy_export.epy_suite_connect import DiagramInsertDialog, diagram_owner
+from PySide6.QtWidgets import QDialog, QFileDialog, QLabel, QMessageBox
 
 from epy_books import Book, available_designs, available_profiles
 from epy_books._core import _i18n
@@ -217,3 +218,64 @@ def test_retranslate_renames_the_tiles_and_keeps_the_choice(
         "handwritten",
         "magazine",
     )
+
+
+class _TextPreview(QLabel):
+    """A preview stand-in with the ``setHtml`` the dialog calls."""
+
+    def setHtml(self, html: str) -> None:  # noqa: N802 - Qt's name
+        self.setText(html)
+
+
+@pytest.fixture()
+def diagram_dialog(monkeypatch):
+    """Open the shared diagram dialog with a text preview, accepted."""
+
+    class _Dialog(DiagramInsertDialog):
+        def __init__(self, owner, **options):
+            super().__init__(owner, view_factory=_TextPreview, **options)
+
+        def exec(self):
+            return _ACCEPTED
+
+    monkeypatch.setattr(tab_module, "DiagramInsertDialog", _Dialog)
+
+
+def test_insert_diagram_appends_the_owners_block_to_the_chapter(
+    tab, diagram_dialog
+):
+    tab.chapters.selectRow(0)
+    tab.insert_diagram()
+    chapter = tab.book.manifest.chapters[0].source
+    first = diagram_owner().diagram_kinds()[0]
+    assert f"```{first}" in chapter.read_text(encoding="utf-8")
+    assert first in tab.preview.toPlainText()
+
+
+def test_insert_diagram_without_a_chapter_says_so(tab, boxes):
+    tab.chapters.clearSelection()
+    tab.chapters.setCurrentCell(-1, -1)
+    tab.insert_diagram()
+    assert boxes == [
+        (
+            "information",
+            "Insertar diagrama",
+            "Seleccione el capítulo que recibe el diagrama.",
+        )
+    ]
+
+
+def test_insert_diagram_cancelled_leaves_the_chapter(tab, monkeypatch):
+    class _Cancelled:
+        def __init__(self, *args, **options) -> None:
+            pass
+
+        def exec(self):
+            return _REJECTED
+
+    monkeypatch.setattr(tab_module, "DiagramInsertDialog", _Cancelled)
+    chapter = tab.book.manifest.chapters[0].source
+    before = chapter.read_text(encoding="utf-8")
+    tab.chapters.selectRow(0)
+    tab.insert_diagram()
+    assert chapter.read_text(encoding="utf-8") == before

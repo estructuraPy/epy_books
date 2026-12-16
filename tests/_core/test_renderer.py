@@ -153,3 +153,60 @@ def test_compose_without_front_matter_and_with_a_missing_back_matter_file(
     assert "Prologo" not in text
     assert "Capitulo uno" in text
     assert "Ausente" not in text
+
+
+class _Owner:
+    """A stand-in diagram owner: one kind, writes a tiny file per block."""
+
+    def diagram_kinds(self):
+        return ("flowchart",)
+
+    def diagram_validate(self, kind, source):
+        if "bad" in source:
+            raise ValueError("token 'bad' is not allowed")
+
+    def diagram_write(self, kind, source, identity_id, language, path):
+        path.write_bytes(f"{kind}|{identity_id}|{language}".encode())
+        return path
+
+
+def _render_with_chapter(project: Path, monkeypatch, text: str):
+    chapter = project / "libro" / "contenido" / "Cap01_Book01.md"
+    chapter.write_text(text, encoding="utf-8")
+    book = Book.from_file(project / "coordinacion" / "libro.json")
+    captured = {}
+
+    def fake(markdown, *args, **kwargs):
+        captured["markdown"] = markdown
+        return {"pdf": Path("x.pdf")}
+
+    monkeypatch.setattr(_renderer, "render_book", fake)
+    monkeypatch.setattr(_renderer, "diagram_image_owner", lambda: _Owner())
+    renderer = BookRenderer(
+        book.manifest,
+        get_design("et_manuscrito"),
+        identity="academic",
+        page_format="book",
+    )
+    return renderer, captured
+
+
+def test_a_diagram_block_reaches_the_backend_as_the_owners_picture(
+    project: Path, monkeypatch
+):
+    renderer, captured = _render_with_chapter(
+        project, monkeypatch, "# C\n\n```flowchart\na --> b\n```\n"
+    )
+    renderer.render(project / "out", formats=("pdf", "docx"))
+    picture = project / "out" / "diagramas" / "diagram_1.png"
+    assert picture.read_bytes() == b"flowchart|academic|es"
+    assert f"![]({picture.as_posix()})" in captured["markdown"]
+    assert "```flowchart" not in captured["markdown"]
+
+
+def test_a_rejected_diagram_block_names_its_line(project: Path, monkeypatch):
+    renderer, _ = _render_with_chapter(
+        project, monkeypatch, "# C\n\n```flowchart\nbad\n```\n"
+    )
+    with pytest.raises(RenderError, match="flowchart diagram at line"):
+        renderer.render(project / "out", formats=("pdf",))

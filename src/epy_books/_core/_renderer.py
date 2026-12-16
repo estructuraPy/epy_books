@@ -6,6 +6,12 @@ import shutil
 from collections.abc import Mapping
 from pathlib import Path
 
+from epy_export.epy_suite_connect import (
+    DiagramError,
+    diagram_image_owner,
+    expand_diagram_blocks_as_images,
+)
+
 from epy_books._core._catalog import DesignSpec
 from epy_books._core._index import annotate_headings
 from epy_books._core._loader import asset_path, read_manifest
@@ -99,6 +105,7 @@ class BookRenderer:
         author = self.manifest.author
         markdown = compose_book(self.manifest, self.bodies)
         markdown = self._stage_figures(markdown, Path(output_dir))
+        markdown = self._draw_diagrams(markdown, Path(output_dir))
         bibliography = _bibliography(self.manifest)
         if bibliography is not None and "[@" in markdown:
             markdown += "\n\n# Referencias {.unnumbered}\n\n::: {#refs}\n:::\n"
@@ -124,6 +131,25 @@ class BookRenderer:
                 )
             return produced
         except DocsUnavailableError as exc:
+            raise RenderError(str(exc)) from exc
+
+    def _draw_diagrams(self, markdown: str, output_dir: Path) -> str:
+        """Replace each suite diagram block by the owner's picture.
+
+        PDF, DOCX and EPUB cannot carry the owner's HTML, so every route
+        takes the same PNG, drawn with the book's identity and language.
+        """
+        folder = output_dir / "diagramas"
+        folder.mkdir(parents=True, exist_ok=True)
+        try:
+            return expand_diagram_blocks_as_images(
+                markdown,
+                diagram_image_owner(),
+                self.identity,
+                self.manifest.language,
+                folder,
+            )
+        except DiagramError as exc:
             raise RenderError(str(exc)) from exc
 
     def _stage_figures(self, markdown: str, output_dir: Path) -> str:

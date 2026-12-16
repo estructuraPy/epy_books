@@ -250,3 +250,17 @@ def test_guide_step_outside_the_guide_is_refused(window, manifest):
     window.open_path(manifest)
     with pytest.raises(IndexError):
         window._go(9)
+
+
+def test_insert_diagram_action_needs_a_tab_and_forwards_to_it(
+    window, manifest, monkeypatch
+):
+    window.insert_diagram_action.trigger()
+    window.open_path(manifest)
+    calls: list[str] = []
+    monkeypatch.setattr(
+        window._current_tab(), "insert_diagram", lambda: calls.append("hit")
+    )
+    window.insert_diagram_action.trigger()
+    assert calls == ["hit"]
+    assert window.insert_diagram_action.text() == "Insertar diagrama..."

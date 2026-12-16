@@ -222,6 +222,39 @@ class Book:
             return path.read_text(encoding="utf-8")
         raise FileNotFoundError(path)
 
+    def append_to_chapter(
+        self, source: str | Path, block: str, *, message: str = ""
+    ) -> None:
+        """Append ``block`` to one chapter, in the store or on disk.
+
+        A store-backed book records a new version of the document; a book
+        on disk rewrites the chapter file.
+
+        Raises:
+            FileNotFoundError: Naming the chapter when it has no text yet.
+        """
+        path = Path(source)
+        text = self.text_for(path)
+        updated = f"{text.rstrip()}\n\n{block.strip()}\n"
+        if self.store is None:
+            path.write_text(updated, encoding="utf-8")
+            return
+        try:
+            relative = path.relative_to(self.manifest.project_root)
+        except ValueError:
+            relative = Path(path.name)
+        title = next(
+            (
+                chapter.title
+                for chapter in self.manifest.chapters
+                if chapter.source == path
+            ),
+            path.stem,
+        )
+        self.store.upsert_document(
+            str(relative), title, updated, message=message
+        )
+
     def _bodies(self) -> dict[str, str] | None:
         if self.store is None:
             return None

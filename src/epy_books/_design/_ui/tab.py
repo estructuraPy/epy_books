@@ -5,7 +5,12 @@ from __future__ import annotations
 from collections.abc import Callable
 from pathlib import Path
 
-from epy_export.epy_suite_connect import AppearanceGallery, appearance_label
+from epy_export.epy_suite_connect import (
+    AppearanceGallery,
+    DiagramInsertDialog,
+    appearance_label,
+    diagram_owner,
+)
 from PySide6.QtCore import QSize, Qt
 from PySide6.QtWidgets import (
     QComboBox,
@@ -201,6 +206,34 @@ class BookTab(QWidget):
         self.book.apply_appearance(
             self.identity_gallery.current_id(), page_format
         )
+
+    def insert_diagram(self) -> None:
+        """Add a diagram, chosen in the shared dialog, to the selected chapter.
+
+        The block is appended to the chapter's text (in the store when the
+        book has one) and the preview shows it.
+        """
+        row = self.chapters.currentRow()
+        if row < 0 or row >= len(self.book.manifest.chapters):
+            QMessageBox.information(
+                self,
+                i18n.tr("Insert diagram"),
+                i18n.tr("Select the chapter that receives the diagram."),
+            )
+            return
+        dialog = DiagramInsertDialog(
+            diagram_owner(),
+            language=i18n.current_language(),
+            identity_id=self.book.identity,
+            parent=self,
+        )
+        if dialog.exec() != QDialog.DialogCode.Accepted:
+            return
+        chapter = self.book.manifest.chapters[row]
+        self.book.append_to_chapter(
+            chapter.source, dialog.markdown(), message="diagram"
+        )
+        self._show_chapter()
 
     def _show_chapter(self) -> None:
         row = self.chapters.currentRow()

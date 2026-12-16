@@ -148,6 +148,11 @@ class BookWindow(QMainWindow):
         file_menu.addSeparator()
         self.quit_action = self._action("Quit", file_menu)
         self.quit_action.triggered.connect(self.close)
+        insert_menu = self._menu("Insert")
+        self.insert_diagram_action = self._action(
+            "Insert diagram...", insert_menu
+        )
+        self.insert_diagram_action.triggered.connect(self._insert_diagram)
         view = self._menu("View")
         self.language_menu = view.addMenu(i18n.tr("Language"))
         self._texts.append((self.language_menu.setTitle, "Language"))
@@ -249,6 +254,11 @@ class BookWindow(QMainWindow):
 
     def _current_tab(self) -> BookTab | None:
         return cast("BookTab | None", self.tabs.currentWidget())
+
+    def _insert_diagram(self) -> None:
+        tab = self._current_tab()
+        if tab is not None:
+            tab.insert_diagram()
 
     def _validate_current(self) -> None:
         tab = self._current_tab()
