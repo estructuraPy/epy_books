@@ -223,3 +223,17 @@ def test_every_book_profile_of_the_owner_has_a_design_here():
         if item.startswith(docs_bridge.BOOK_PROFILE_PREFIX)
     } - {"book"}
     assert owned == {item[0] for item in available_designs("es")}
+
+def test_docs_asset_resolves_the_owners_citation_style():
+    path = docs_bridge.docs_asset("csl_apa")
+    assert path.suffix == ".csl"
+    assert "<style" in path.read_text(encoding="utf-8")
+
+
+def test_docs_asset_refuses_when_the_owner_is_unreachable(monkeypatch):
+    def refuse(module, *, why):
+        raise docs_bridge.DocsUnavailableError(f"{why} needs {module}")
+
+    monkeypatch.setattr(docs_bridge, "load_backend", refuse)
+    with pytest.raises(docs_bridge.DocsUnavailableError, match="csl_apa"):
+        docs_bridge.docs_asset("csl_apa")

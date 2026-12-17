@@ -79,6 +79,6 @@ def test_missing_file_is_named(tmp_path, monkeypatch):
 
 
 def test_asset_path_resolves_a_bundled_file_and_names_a_missing_one():
-    assert _loader.asset_path("_citations", "apa.csl").is_file()
-    with pytest.raises(FileNotFoundError, match="_citations/none.csl"):
-        _loader.asset_path("_citations", "none.csl")
+    assert _loader.asset_path("_templates", "demo_en_Frontmatter.md").is_file()
+    with pytest.raises(FileNotFoundError, match="_templates/none.md"):
+        _loader.asset_path("_templates", "none.md")

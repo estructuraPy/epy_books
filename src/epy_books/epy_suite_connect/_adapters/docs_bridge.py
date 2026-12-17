@@ -57,6 +57,25 @@ def _door() -> Any:
     )
 
 
+def docs_asset(asset_id: str) -> Path:
+    """Return one bundled asset of epy_docs, resolved by id and hash-verified.
+
+    epy_docs owns the citation styles (``csl_*``); this package carries none.
+
+    Args:
+        asset_id: An id of the owner's asset catalogue, e.g. ``csl_apa``.
+
+    Returns:
+        The absolute path of the file.
+
+    Raises:
+        DocsUnavailableError: Naming what is missing, when epy_docs cannot
+            be reached.
+    """
+    door = load_backend(IDENTITY_DOOR, why=f"resolve the asset {asset_id!r}")
+    return Path(door.resolve_asset(asset_id))
+
+
 def list_identities() -> tuple[str, ...]:
     """Return the identity ids epy_docs publishes, in its own order."""
     return tuple(_door().list_layout_ids())

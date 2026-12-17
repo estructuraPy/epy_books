@@ -14,12 +14,15 @@ from epy_export.epy_suite_connect import (
 
 from epy_books._core._catalog import DesignSpec
 from epy_books._core._index import annotate_headings
-from epy_books._core._loader import asset_path, read_manifest
 from epy_books._core._manifest import BookManifest
 from epy_books.epy_suite_connect._adapters.docs_bridge import (
     DocsUnavailableError,
+    docs_asset,
     render_book,
 )
+
+CITATION_STYLE_ASSET = "csl_apa"
+"""The id under which epy_docs publishes the citation style books use."""
 
 
 class RenderError(RuntimeError):
@@ -65,8 +68,8 @@ def _bibliography(manifest: BookManifest) -> Path | None:
 
 
 def _csl() -> Path:
-    name = read_manifest("citation_styles")["styles"]["apa"]
-    return asset_path("_citations", name)
+    """Return the APA style from epy_docs, the owner of the styles."""
+    return docs_asset(CITATION_STYLE_ASSET)
 
 
 class BookRenderer:
