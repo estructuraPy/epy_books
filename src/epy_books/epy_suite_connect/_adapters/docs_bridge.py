@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 from epy_export import BackendUnavailableError, available, load_backend
+from epy_export.epy_suite_connect import docs_asset as _shared_docs_asset
 
 if TYPE_CHECKING:
     from epy_books._core._catalog import DesignSpec
@@ -73,7 +74,7 @@ def docs_asset(asset_id: str) -> Path:
             be reached.
     """
     door = load_backend(IDENTITY_DOOR, why=f"resolve the asset {asset_id!r}")
-    return Path(door.resolve_asset(asset_id))
+    return _shared_docs_asset(door, asset_id)
 
 
 def list_identities() -> tuple[str, ...]:
