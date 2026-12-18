@@ -322,6 +322,12 @@ class Book:
         )
         rendered = result.get("pdf")
         if rendered is None:
+            problem = docs_bridge.pdf_tools_problem()
+            if problem is not None:
+                raise RuntimeError(
+                    f"no LaTeX engine is installed, so the PDF was not "
+                    f"produced. {problem}"
+                )
             raise RuntimeError("epy_docs did not produce a PDF")
         self._check_pdf(rendered)
         return rendered

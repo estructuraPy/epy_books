@@ -11,6 +11,7 @@ from epy_books._core._renderer import BookRenderer, compose_book
 from epy_books._core._store import BookStore, StoreError
 from epy_books._core._validation import Warning
 from epy_books.book import BookContentError, _default_design, _deliver
+from epy_books.epy_suite_connect._adapters import docs_bridge
 
 
 def _open_store(book: Book) -> BookStore:
@@ -207,6 +208,7 @@ def test_book_helpers_and_errors(project: Path, monkeypatch):
 def test_book_render_error_branches(project: Path, monkeypatch):
     book = Book.from_file(project / "coordinacion" / "libro.json")
     monkeypatch.setattr(book, "_render_to", lambda *a, **k: {})
+    monkeypatch.setattr(docs_bridge, "pdf_tools_problem", lambda: None)
     for method in (book.to_pdf, book.to_docx, book.to_html, book.to_epub):
         with pytest.raises(RuntimeError):
             method(project / "out.bin")
@@ -444,7 +446,42 @@ def test_append_to_chapter_of_a_stored_book_adds_a_version(
     stored.close()
 
 
+def test_append_to_a_chapter_outside_the_project_root_uses_its_file_name(
+    project: Path, tmp_path: Path, monkeypatch
+):
+    book = Book.from_file(project / "coordinacion" / "libro.json")
+    kepy = book.to_store(tmp_path / "libro.kepy")
+    stored = Book.from_file(kepy)
+    chapter = stored.manifest.chapters[0].source
+    elsewhere = tmp_path / "elsewhere"
+    monkeypatch.setattr(stored.manifest, "project_root", elsewhere)
+    monkeypatch.setattr(stored, "text_for", lambda path: "Texto\n")
+    seen: list[str] = []
+    monkeypatch.setattr(
+        stored.store,
+        "upsert_document",
+        lambda name, title, text, *, message: seen.append(name),
+    )
+    stored.append_to_chapter(chapter, "BLOCK")
+    assert seen == [chapter.name]
+    stored.close()
+
+
 def test_append_to_a_missing_chapter_names_the_file(project: Path):
     book = Book.from_file(project / "coordinacion" / "libro.json")
     with pytest.raises(FileNotFoundError, match="nope.md"):
         book.append_to_chapter(project / "nope.md", "x")
+
+
+def test_a_missing_latex_engine_is_named_with_its_install_step(
+    project: Path, monkeypatch
+):
+    book = Book.from_file(project / "coordinacion" / "libro.json")
+    monkeypatch.setattr(book, "_render_to", lambda *a, **k: {})
+    monkeypatch.setattr(
+        docs_bridge,
+        "pdf_tools_problem",
+        lambda: "No LaTeX distribution found. Install TinyTeX.",
+    )
+    with pytest.raises(RuntimeError, match="no LaTeX engine.*Install TinyTeX"):
+        book.to_pdf(project / "out.pdf")

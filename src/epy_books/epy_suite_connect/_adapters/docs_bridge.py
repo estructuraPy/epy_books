@@ -58,6 +58,25 @@ def _door() -> Any:
     )
 
 
+QUARTO_WRITER = "epy_docs._writers._quarto"
+"""The epy_docs module that knows which PDF tools this machine has."""
+
+
+def pdf_tools_problem() -> str | None:
+    """Return epy_docs's own diagnosis when no LaTeX engine is installed.
+
+    The text names what is missing and the install step, as epy_docs
+    documents it; ``None`` when a LaTeX engine is present.
+    """
+    writer = load_backend(
+        QUARTO_WRITER, why="telling which PDF tool is missing"
+    )
+    capabilities = writer.check_pdf_rendering_capability()
+    if capabilities["tinytex"] or capabilities["system_latex"]:
+        return None
+    return str(writer.diagnose_pdf_issues())
+
+
 def docs_asset(asset_id: str) -> Path:
     """Return one bundled asset of epy_docs, resolved by id and hash-verified.
 

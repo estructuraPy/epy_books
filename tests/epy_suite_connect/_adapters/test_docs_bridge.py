@@ -237,3 +237,28 @@ def test_docs_asset_refuses_when_the_owner_is_unreachable(monkeypatch):
     monkeypatch.setattr(docs_bridge, "load_backend", refuse)
     with pytest.raises(docs_bridge.DocsUnavailableError, match="csl_apa"):
         docs_bridge.docs_asset("csl_apa")
+
+
+def _writer(tinytex: bool, system_latex: bool):
+    return SimpleNamespace(
+        check_pdf_rendering_capability=lambda: {
+            "tinytex": tinytex,
+            "system_latex": system_latex,
+        },
+        diagnose_pdf_issues=lambda: "Install TinyTeX",
+    )
+
+
+def test_pdf_tools_problem_is_epy_docs_diagnosis_only_without_latex(
+    monkeypatch,
+):
+    writer = _writer(False, False)
+    monkeypatch.setattr(
+        docs_bridge, "load_backend", lambda module, *, why: writer
+    )
+    assert docs_bridge.pdf_tools_problem() == "Install TinyTeX"
+    writer = _writer(False, True)
+    monkeypatch.setattr(
+        docs_bridge, "load_backend", lambda module, *, why: writer
+    )
+    assert docs_bridge.pdf_tools_problem() is None
