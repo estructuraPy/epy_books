@@ -12,6 +12,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+from epy_kepygit.epy_suite_connect import dumps_epyson
+
 from epy_books._core._store import is_store
 
 ARCHIVE_SUFFIX = ".zepy"
@@ -95,22 +97,19 @@ def _members(
 
 
 def _dump_manifest(manifest: Manifest) -> str:
-    lines = [
-        "{",
-        '  "format": "zepy",',
-        f'  "format_version": {manifest.format_version},',
-        f'  "project": {json.dumps(manifest.project)},',
-        f'  "store": {json.dumps(manifest.store)},',
-        f'  "written_at": {json.dumps(manifest.written_at)},',
-        '  "files": {',
-    ]
-    entries = list(manifest.files.items())
-    for index, (name, entry) in enumerate(entries):
-        leaf = json.dumps(entry, separators=(", ", ": "), sort_keys=True)
-        comma = "," if index < len(entries) - 1 else ""
-        lines.append(f"    {json.dumps(name)}: {leaf}{comma}")
-    lines += ["  }", "}"]
-    return "\n".join(lines) + "\n"
+    return dumps_epyson(
+        {
+            "format": "zepy",
+            "format_version": manifest.format_version,
+            "project": manifest.project,
+            "store": manifest.store,
+            "written_at": manifest.written_at,
+            "files": {
+                name: dict(sorted(entry.items()))
+                for name, entry in manifest.files.items()
+            },
+        }
+    )
 
 
 def pack(

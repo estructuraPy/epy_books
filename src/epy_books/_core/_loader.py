@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
-import json
 from pathlib import Path
 from typing import Any
+
+from epy_kepygit.epy_suite_connect import ConfigStore
+from epy_kepygit.epy_suite_connect import read_epyson as _read_file
 
 _REQUIRED_KEYS = ("config_id", "version", "description", "audit_status")
 _MANIFEST_KEYS = ("manifest_id", "version", "description", "audit_status")
@@ -15,21 +17,22 @@ def config_dir() -> Path:
     return Path(__file__).resolve().parent.parent / "_config"
 
 
+_STORE = ConfigStore("epy_books", config_dir())
+
+
 def _find(name: str, suffix: str) -> Path:
+    """Return the file for ``name``, or the user entry that replaces it."""
     matches = sorted(config_dir().glob(f"*/{name}{suffix}"))
     if not matches:
         raise FileNotFoundError(
             f"no {name}{suffix} under {config_dir()} (one level-2 folder "
             "must hold it)"
         )
-    return matches[0]
+    return _STORE.file(matches[0])
 
 
 def _read_json(path: Path, id_key: str, required: tuple[str, ...]) -> Any:
-    with open(path, encoding="utf-8") as handle:
-        data = json.load(handle)
-    if not isinstance(data, dict):
-        raise ValueError(f"{path.name} must contain a JSON object")
+    data = _read_file(path)
     for key in required:
         if key not in data:
             raise ValueError(f"{path.name} is missing {key!r}")
