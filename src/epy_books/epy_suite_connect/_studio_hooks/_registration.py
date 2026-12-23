@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from epy_books.epy_suite_connect._studio._manifest import manifest
+from epy_books.epy_suite_connect._studio_hooks._manifest import manifest
 
 
 def register(argv: list[str] | None = None) -> list[str]:

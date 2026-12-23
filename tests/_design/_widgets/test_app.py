@@ -7,8 +7,8 @@ from PySide6.QtWidgets import QApplication, QFileDialog, QMessageBox
 
 from epy_books import __version__
 from epy_books._core import _i18n
-from epy_books._design._ui import app as app_module
-from epy_books._design._ui.app import BookWindow, demo_project_path, main
+from epy_books._design._widgets import app as app_module
+from epy_books._design._widgets.app import BookWindow, demo_project_path, main
 
 
 @pytest.fixture()

@@ -4,8 +4,8 @@ import pytest
 
 from epy_books import available_designs, get_design
 from epy_books._core import _i18n
-from epy_books._design._ui import design_dialog
-from epy_books._design._ui.design_dialog import DesignDialog
+from epy_books._design._widgets import design_dialog
+from epy_books._design._widgets.design_dialog import DesignDialog
 
 _IDS = [item[0] for item in available_designs("es")]
 

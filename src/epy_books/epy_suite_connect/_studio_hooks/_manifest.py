@@ -53,7 +53,7 @@ MANIFEST = StudioManifest(
     register="none",
     document_types=(),
     icon="_config/_media/epy_books.ico",
-    entry_point="epy_books._design._ui.app",
+    entry_point="epy_books._design._widgets.app",
 )
 
 

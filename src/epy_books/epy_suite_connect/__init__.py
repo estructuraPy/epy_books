@@ -1,6 +1,6 @@
 """Adapters between epy_books and the other ePy libraries."""
 
-from ._studio import (
+from ._studio_hooks import (
     StudioManifest,
     kepy_content,
     kepy_diff,

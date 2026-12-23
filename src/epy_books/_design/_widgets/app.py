@@ -31,7 +31,7 @@ from PySide6.QtWidgets import (
 
 from epy_books._core import _i18n as i18n
 from epy_books._core._loader import asset_path, read_epyson
-from epy_books._design._ui.tab import BookTab
+from epy_books._design._widgets.tab import BookTab
 from epy_books.epy_suite_connect import launch_hint, register, unregister
 
 APP_NAME = "epy_books"

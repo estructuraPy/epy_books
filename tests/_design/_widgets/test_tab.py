@@ -8,8 +8,8 @@ from PySide6.QtWidgets import QDialog, QFileDialog, QLabel, QMessageBox
 
 from epy_books import Book, available_designs, available_profiles
 from epy_books._core import _i18n
-from epy_books._design._ui import tab as tab_module
-from epy_books._design._ui.tab import BookTab
+from epy_books._design._widgets import tab as tab_module
+from epy_books._design._widgets.tab import BookTab
 
 _ACCEPTED = QDialog.DialogCode.Accepted
 _REJECTED = QDialog.DialogCode.Rejected

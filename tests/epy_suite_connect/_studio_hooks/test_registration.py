@@ -2,8 +2,8 @@ from __future__ import annotations
 
 import pytest
 
-from epy_books.epy_suite_connect._studio import _registration
-from epy_books.epy_suite_connect._studio._manifest import StudioManifest
+from epy_books.epy_suite_connect._studio_hooks import _registration
+from epy_books.epy_suite_connect._studio_hooks._manifest import StudioManifest
 
 
 def _use(monkeypatch, mode: str) -> None:
@@ -22,7 +22,7 @@ def test_the_bundled_application_claims_no_type():
     ]
     assert _registration.launch_hint() == {
         "app_id": "epy_books",
-        "entry_point": "epy_books._design._ui.app",
+        "entry_point": "epy_books._design._widgets.app",
     }
 
 

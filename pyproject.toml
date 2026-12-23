@@ -37,7 +37,7 @@ dev = ["pytest>=8.0", "pytest-cov>=5.0", "ruff>=0.11.0"]
 build = ["pyinstaller>=6.6"]
 
 [project.gui-scripts]
-epy_books = "epy_books._design._ui.app:main"
+epy_books = "epy_books._design._widgets.app:main"
 
 [project.scripts]
 epy_books_migrate = "epy_books._core._migrate:main"

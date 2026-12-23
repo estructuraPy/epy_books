@@ -30,7 +30,7 @@ from PySide6.QtWidgets import (
 
 from epy_books import Book, DesignSpec, available_designs, available_profiles
 from epy_books._core import _i18n as i18n
-from epy_books._design._ui.design_dialog import DesignDialog
+from epy_books._design._widgets.design_dialog import DesignDialog
 from epy_books.epy_suite_connect._adapters import docs_bridge
 
 IDENTITY = "identity"

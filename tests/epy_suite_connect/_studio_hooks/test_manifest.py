@@ -11,7 +11,7 @@ def test_manifest_identity_and_dict():
     entry = manifest()
     assert entry.app_id == "epy_books"
     assert entry.register == "none"
-    assert entry.entry_point == "epy_books._design._ui.app"
+    assert entry.entry_point == "epy_books._design._widgets.app"
     assert entry.as_dict() == {
         "id": "epy_books",
         "display": "ePy Books",
@@ -20,7 +20,7 @@ def test_manifest_identity_and_dict():
         "register": "none",
         "document_types": [],
         "icon": "_config/_media/epy_books.ico",
-        "entry_point": "epy_books._design._ui.app",
+        "entry_point": "epy_books._design._widgets.app",
     }
 
 
