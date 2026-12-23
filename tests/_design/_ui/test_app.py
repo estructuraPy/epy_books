@@ -92,7 +92,7 @@ def test_saved_language_is_restored(monkeypatch):
     first = BookWindow()
     first._language_actions["en"].trigger()
     first.deleteLater()
-    _i18n._lang = "es"
+    _i18n.TRANSLATOR.language = "es"
     second = BookWindow()
     assert _i18n.current_language() == "en"
     second.deleteLater()

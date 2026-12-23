@@ -89,8 +89,8 @@ def _isolated_settings(tmp_path_factory):
     stale = QSettings(ORGANIZATION, "epy_books")
     stale.clear()
     stale.sync()
-    _i18n._lang = "es"
-    _i18n._callbacks.clear()
+    _i18n.TRANSLATOR.language = "es"
+    _i18n.TRANSLATOR.observers.clear()
     yield
-    _i18n._lang = "es"
-    _i18n._callbacks.clear()
+    _i18n.TRANSLATOR.language = "es"
+    _i18n.TRANSLATOR.observers.clear()

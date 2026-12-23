@@ -3,10 +3,12 @@
 from __future__ import annotations
 
 import os
-from collections.abc import Callable, Mapping
+
+from epy_export.epy_suite_connect import Translator
 
 __all__ = [
     "LANGUAGES",
+    "TRANSLATOR",
     "current_language",
     "on_language_changed",
     "set_language",
@@ -15,12 +17,11 @@ __all__ = [
 
 LANGUAGES = {"en": "English", "es": "Español"}
 
-_lang = (
+_START_LANGUAGE = (
     "es"
     if os.environ.get("EPY_BOOKS_LANGUAGE", "es").lower().startswith("es")
     else "en"
 )
-_callbacks: list[Callable[[], None]] = []
 
 _EN = {
     "app": "ePy Books",
@@ -114,28 +115,11 @@ _ES = {
 }
 
 
-def current_language() -> str:
-    """Return the active UI language."""
-    return _lang
-
-
-def set_language(code: str) -> None:
-    """Switch the active language and relabel every registered widget."""
-    global _lang
-    if code not in LANGUAGES or code == _lang:
-        return
-    _lang = code
-    for callback in tuple(_callbacks):
-        callback()
-
-
-def on_language_changed(callback: Callable[[], None]) -> None:
-    """Register a relabel callback."""
-    _callbacks.append(callback)
-
-
-def tr(key: str, values: Mapping[str, object] | None = None) -> str:
-    """Return one localized string, formatted with the given values."""
-    table = _ES if _lang == "es" else _EN
-    label = table.get(key, key)
-    return label.format_map(values) if values else label
+TRANSLATOR = Translator(
+    {"en": _EN, "es": _ES}, LANGUAGES, language=_START_LANGUAGE
+)
+"""The language state of this application (epy_export owns the mechanism)."""
+tr = TRANSLATOR.tr
+set_language = TRANSLATOR.set_language
+current_language = TRANSLATOR.current_language
+on_language_changed = TRANSLATOR.on_language_changed
