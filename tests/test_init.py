@@ -34,8 +34,8 @@ def test_version_is_published():
 
 def test_theme_surface_resolves_lazily():
     assert epy_books.themes is themes
-    theme = epy_books.get_theme("aec_ingenieria")
-    assert theme["design_id"] == "aec_ingenieria"
+    theme = epy_books.get_theme("aec_engineering")
+    assert theme["design_id"] == "aec_engineering"
 
 
 def test_unknown_attribute_is_refused():

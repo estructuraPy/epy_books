@@ -9,7 +9,7 @@ _ROWS = read_epyson("profiles")["profiles"]
 
 
 def test_header_names_the_file():
-    assert read_epyson("profiles")["config_id"] == "profiles"
+    assert read_epyson("profiles")["setting_id"] == "profiles"
 
 
 def test_every_row_is_listed_by_the_catalog():

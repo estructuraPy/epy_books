@@ -55,7 +55,7 @@ def test_cover_follows_the_design_page_and_the_suffix(
 def test_cover_with_and_without_a_subtitle(project: Path, subtitle: str):
     result = render_cover(
         _book(project, subtitle).manifest,
-        get_design("et_manuscrito"),
+        get_design("et_manuscript"),
         project / "out" / "portada.png",
         "academic",
         "",
@@ -82,7 +82,7 @@ def test_wrap_breaks_on_the_width(text, width, lines):
 def test_cover_wears_the_identity_colours(project: Path, identity: str):
     result = render_cover(
         _book(project).manifest,
-        get_design("et_manuscrito"),
+        get_design("et_manuscript"),
         project / "out" / f"{identity}.png",
         identity,
         "",
@@ -109,14 +109,14 @@ def test_the_imprint_is_the_one_the_profile_declares(project: Path):
     assert book._profile.imprint == "Editorial Tecnologica del TEC"
     declared = render_cover(
         book.manifest,
-        get_design("et_manuscrito"),
+        get_design("et_manuscript"),
         project / "out" / "with.png",
         "academic",
         book._profile.imprint,
     )
     plain = render_cover(
         book.manifest,
-        get_design("et_manuscrito"),
+        get_design("et_manuscript"),
         project / "out" / "without.png",
         "academic",
         "",
@@ -132,7 +132,7 @@ def test_a_cover_without_an_author_prints_none(project: Path):
     book.manifest.author = ""
     result = render_cover(
         book.manifest,
-        get_design("et_manuscrito"),
+        get_design("et_manuscript"),
         project / "out" / "anon.png",
         "academic",
         "",

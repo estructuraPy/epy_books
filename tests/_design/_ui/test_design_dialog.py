@@ -39,7 +39,7 @@ def test_dialog_mirrors_every_design(design_id):
     ],
 )
 def test_page_combo_selects_the_matching_size(size, label):
-    design = get_design("aec_ingenieria").to_epy_docs()
+    design = get_design("aec_engineering").to_epy_docs()
     design["page"] = {
         **design["page"],
         "width_in": size[0],
@@ -52,7 +52,7 @@ def test_page_combo_selects_the_matching_size(size, label):
 
 
 def test_a_page_size_outside_the_list_is_offered_as_its_own_entry():
-    design = get_design("aec_ingenieria").to_epy_docs()
+    design = get_design("aec_engineering").to_epy_docs()
     design["page"] = {**design["page"], "width_in": 9.0, "height_in": 9.5}
     dialog = DesignDialog(design)
     assert dialog.page.count() == 6
@@ -70,13 +70,13 @@ def test_a_page_size_outside_the_list_is_offered_as_its_own_entry():
 )
 def test_labels_follow_the_language(language, title, first):
     _i18n.set_language(language)
-    dialog = DesignDialog(get_design("aec_ingenieria").to_epy_docs())
+    dialog = DesignDialog(get_design("aec_engineering").to_epy_docs())
     assert dialog.windowTitle() == title
     assert dialog.page.itemText(0) == first
 
 
 def test_edits_flow_into_the_payload():
-    design = get_design("aec_ingenieria").to_epy_docs()
+    design = get_design("aec_engineering").to_epy_docs()
     dialog = DesignDialog(design)
     dialog.page.setCurrentIndex(3)
     dialog.top.setValue(1.5)

@@ -25,7 +25,7 @@ def test_renderer_refuses_an_unsupported_format_and_a_missing_file(
     book = Book.from_file(project / "coordinacion" / "libro.json")
     renderer = BookRenderer(
         book.manifest,
-        get_design("aec_ingenieria"),
+        get_design("aec_engineering"),
         identity="academic",
         page_format="book",
     )
@@ -39,7 +39,7 @@ def test_renderer_notes_and_missing_chapter(project: Path):
     book = Book.from_file(project / "coordinacion" / "libro.json")
     renderer = _renderer.BookRenderer(
         book.manifest,
-        get_design("et_manuscrito"),
+        get_design("et_manuscript"),
         identity="academic",
         page_format="book",
     )
@@ -53,7 +53,7 @@ def test_renderer_delegates(project: Path, monkeypatch):
     book = Book.from_file(project / "coordinacion" / "libro.json")
     renderer = _renderer.BookRenderer(
         book.manifest,
-        get_design("et_manuscrito"),
+        get_design("et_manuscript"),
         identity="academic",
         page_format="book",
     )
@@ -74,7 +74,7 @@ def test_stage_figures(project: Path):
     book = Book.from_file(project / "coordinacion" / "libro.json")
     renderer = BookRenderer(
         book.manifest,
-        get_design("aec_ingenieria"),
+        get_design("aec_engineering"),
         identity="academic",
         page_format="book",
     )
@@ -101,7 +101,7 @@ def test_renderer_bibliography_and_index(project: Path, monkeypatch):
     monkeypatch.setattr(_renderer, "render_book", fake)
     renderer = BookRenderer(
         book.manifest,
-        get_design("aec_ingenieria"),
+        get_design("aec_engineering"),
         identity="academic",
         page_format="book",
     )
@@ -114,7 +114,7 @@ def test_renderer_docs_unavailable(project: Path, monkeypatch):
     book = Book.from_file(project / "coordinacion" / "libro.json")
     renderer = BookRenderer(
         book.manifest,
-        get_design("aec_ingenieria"),
+        get_design("aec_engineering"),
         identity="academic",
         page_format="book",
     )
@@ -184,7 +184,7 @@ def _render_with_chapter(project: Path, monkeypatch, text: str):
     monkeypatch.setattr(_renderer, "diagram_image_owner", lambda: _Owner())
     renderer = BookRenderer(
         book.manifest,
-        get_design("et_manuscrito"),
+        get_design("et_manuscript"),
         identity="academic",
         page_format="book",
     )

@@ -1,5 +1,5 @@
 {
-  "manifest_id": "demo_projects",
+  "template_id": "demo_projects",
   "version": "1.0.0",
   "description": "Bundled demo book projects: each file is copied to its project-relative target.",
   "audit_status": "n_a",

@@ -7,7 +7,7 @@ Single public API for the suite (mirrors ``epy_papers.Paper`` /
 
     book = Book.from_file("coordinacion/libro.json")
     book.validate("et_submission")
-    book.to_pdf("libro.pdf", design="aec_ingenieria")
+    book.to_pdf("libro.pdf", design="aec_engineering")
 
 The GUI application is ``epy_books._design._ui.app:main``; the facade
 stays importable without PySide6.

@@ -18,12 +18,12 @@ from epy_books._core import (
 def test_profiles_are_available():
     profiles = available_profiles()
     assert ("et_submission", "Editorial Tecnologica del TEC") in profiles
-    assert any(item[0] == "aec_ingenieria" for item in profiles)
+    assert any(item[0] == "aec_engineering" for item in profiles)
 
 
 def test_designs_are_available():
     designs = available_designs("es")
-    assert any(item[0] == "aec_ingenieria" for item in designs)
+    assert any(item[0] == "aec_engineering" for item in designs)
 
 
 def test_get_profile_returns_typed_object():
@@ -33,7 +33,7 @@ def test_get_profile_returns_typed_object():
 
 
 def test_get_design_returns_typed_object():
-    design = get_design("aec_ingenieria")
+    design = get_design("aec_engineering")
     assert isinstance(design, DesignSpec)
     assert design.page_size == (8.5, 11.0)
     assert design.mirrored is True

@@ -7,21 +7,16 @@ import pytest
 
 from epy_books._core import _loader
 
-_HEADERS = {
-    "config_id": ("config_id", _loader.read_epyson),
-    "manifest_id": ("manifest_id", _loader.read_manifest),
-}
-
 
 def _write(root: Path, name: str, payload: object) -> None:
-    folder = root / "_theme"
+    folder = root / "_themes"
     folder.mkdir(exist_ok=True)
     (folder / f"{name}.epyson").write_text(
         json.dumps(payload), encoding="utf-8"
     )
 
 
-def _header(id_key: str, value: str) -> dict[str, str]:
+def _header(value: str, id_key: str = "theme_id") -> dict[str, str]:
     return {
         id_key: value,
         "version": "1",
@@ -30,46 +25,58 @@ def _header(id_key: str, value: str) -> dict[str, str]:
     }
 
 
+@pytest.fixture
+def config(tmp_path, monkeypatch) -> Path:
+    shipped = tmp_path / "shipped"
+    shipped.mkdir()
+    monkeypatch.setattr(_loader, "config_dir", lambda: shipped)
+    monkeypatch.setenv("EPY_BOOKS_CONFIG_HOME", str(tmp_path / "home"))
+    return shipped
+
+
 def test_config_dir_names_the_bundled_folder():
     assert _loader.config_dir().name == "_config"
     assert _loader.config_dir().is_dir()
 
 
-@pytest.mark.parametrize("id_key", sorted(_HEADERS))
-def test_reads_a_valid_file(tmp_path, monkeypatch, id_key):
-    reader = _HEADERS[id_key][1]
-    monkeypatch.setattr(_loader, "config_dir", lambda: tmp_path)
-    _write(tmp_path, "good", _header(id_key, "good"))
-    assert reader("good")[id_key] == "good"
+def test_reads_a_valid_file(config):
+    _write(config, "good", _header("good"))
+    assert _loader.read_epyson("good")["theme_id"] == "good"
 
 
-@pytest.mark.parametrize("id_key", sorted(_HEADERS))
-def test_rejects_a_non_object(tmp_path, monkeypatch, id_key):
-    reader = _HEADERS[id_key][1]
-    monkeypatch.setattr(_loader, "config_dir", lambda: tmp_path)
-    _write(tmp_path, "bad", [])
-    with pytest.raises(ValueError, match="JSON object"):
-        reader("bad")
-
-
-@pytest.mark.parametrize("id_key", sorted(_HEADERS))
-def test_rejects_a_missing_header_key(tmp_path, monkeypatch, id_key):
-    reader = _HEADERS[id_key][1]
-    monkeypatch.setattr(_loader, "config_dir", lambda: tmp_path)
-    _write(tmp_path, "bad", {})
-    with pytest.raises(ValueError, match="is missing"):
-        reader("bad")
-
-
-@pytest.mark.parametrize("id_key", sorted(_HEADERS))
-def test_rejects_an_id_that_differs_from_the_file_name(
-    tmp_path, monkeypatch, id_key
+def test_every_bundled_file_opens_with_the_id_key_of_its_folder(
+    tmp_path, monkeypatch
 ):
-    reader = _HEADERS[id_key][1]
-    monkeypatch.setattr(_loader, "config_dir", lambda: tmp_path)
-    _write(tmp_path, "bad", _header(id_key, "other"))
-    with pytest.raises(ValueError, match="expected 'bad'"):
-        reader("bad")
+    monkeypatch.setenv("EPY_BOOKS_CONFIG_HOME", str(tmp_path))
+    names = sorted(p.stem for p in _loader.config_dir().glob("*/*.epyson"))
+
+    assert names
+    for name in names:
+        assert _loader.read_epyson(name)
+
+
+def test_rejects_a_non_object(config):
+    _write(config, "bad", [])
+    with pytest.raises(LookupError, match="JSON object"):
+        _loader.read_epyson("bad")
+
+
+def test_rejects_a_file_without_the_id_key_of_its_folder(config):
+    _write(config, "bad", _header("bad", id_key="config_id"))
+    with pytest.raises(LookupError, match="must start with theme_id='bad'"):
+        _loader.read_epyson("bad")
+
+
+def test_rejects_an_id_that_differs_from_the_file_name(config):
+    _write(config, "bad", _header("other"))
+    with pytest.raises(LookupError, match="must start with theme_id='bad'"):
+        _loader.read_epyson("bad")
+
+
+def test_rejects_a_missing_header_key(config):
+    _write(config, "bad", {"theme_id": "bad"})
+    with pytest.raises(ValueError, match="is missing 'version'"):
+        _loader.read_epyson("bad")
 
 
 def test_missing_file_is_named(tmp_path, monkeypatch):

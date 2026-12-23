@@ -30,7 +30,7 @@ from PySide6.QtWidgets import (
 )
 
 from epy_books._core import _i18n as i18n
-from epy_books._core._loader import asset_path, read_manifest
+from epy_books._core._loader import asset_path, read_epyson
 from epy_books._design._ui.tab import BookTab
 from epy_books.epy_suite_connect import launch_hint, register, unregister
 
@@ -51,10 +51,10 @@ def demo_project_path(language: str = "es") -> Path:
     base = os.environ.get("LOCALAPPDATA")
     root = Path(base) if base else Path.home() / "AppData" / "Local"
     target = root / "ePy Suite" / "demo" / "epy_books" / code
-    manifest = target / read_manifest("demo_projects")["manifest_file"]
+    manifest = target / read_epyson("demo_projects")["manifest_file"]
     if manifest.is_file():
         return manifest
-    catalog = read_manifest("demo_projects")
+    catalog = read_epyson("demo_projects")
     for name, relative in catalog["demos"][code].items():
         destination = target / relative
         destination.parent.mkdir(parents=True, exist_ok=True)

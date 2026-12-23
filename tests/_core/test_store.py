@@ -21,10 +21,10 @@ def test_attachment_and_design_round_trip(tmp_path: Path):
     figure.write_bytes(b"image")
     store.attach(str(figure), role="figure")
     assert store.attachments()[0]["role"] == "figure"
-    store.set_design("aec_ingenieria", {"page": {}})
+    store.set_design("aec_engineering", {"page": {}})
     design = store.design()
     assert design is not None
-    assert design["design_id"] == "aec_ingenieria"
+    assert design["design_id"] == "aec_engineering"
     store.set_publication({"isbn_print": None})
     assert store.publication()["isbn_print"] is None
     store.close()

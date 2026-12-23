@@ -22,7 +22,7 @@ def _validate(tmp_path: Path, **overrides):
     profile = get_profile("et_submission")
     return validate_book(
         profile=profile,
-        design=get_design("aec_ingenieria"),
+        design=get_design("aec_engineering"),
         root=tmp_path,
         title=overrides.pop("title", "Libro"),
         author=overrides.pop("author", "Autor"),
@@ -67,7 +67,7 @@ def test_validate_empty_chapter_and_mirror_warning(tmp_path: Path):
     chapter.write_text("", encoding="utf-8")
     result = validate_book(
         profile=get_profile("et_submission"),
-        design=get_design("aec_arquitectura"),
+        design=get_design("aec_architecture"),
         root=tmp_path,
         title="Libro",
         author="Autor",
@@ -89,7 +89,7 @@ def test_validation_result_helpers():
 
 def test_validation_extra_branches(tmp_path):
     profile = get_profile("et_submission")
-    design = get_design("aec_ingenieria")
+    design = get_design("aec_engineering")
     chapter = tmp_path / "c.md"
     chapter.write_text("TODO", encoding="utf-8")
     result = validate_book(
@@ -129,7 +129,7 @@ def test_validation_extra_branches(tmp_path):
     )
     result = validate_book(
         profile=require,
-        design=get_design("et_manuscrito"),
+        design=get_design("et_manuscript"),
         root=tmp_path,
         title="T",
         author="A",

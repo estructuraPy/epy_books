@@ -394,9 +394,9 @@ class Book:
         """Render the plain manuscript document."""
         result = self._render_to(
             Path(path),
-            design_id="et_manuscrito",
+            design_id="et_manuscript",
             formats=("docx",),
-            identity=get_design("et_manuscrito").identity,
+            identity=get_design("et_manuscript").identity,
             page_format=docs_bridge.STANDARD_FORMAT,
         )
         rendered = result.get("docx")

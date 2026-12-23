@@ -18,8 +18,8 @@ from epy_books import Book, available_designs, available_profiles
 
 book = Book.from_file("coordinacion/libro.json")
 book.validate("et_submission")
-book.to_pdf("libro.pdf", design="aec_ingenieria")
-book.to_epub("libro.epub", design="aec_ingenieria")
+book.to_pdf("libro.pdf", design="aec_engineering")
+book.to_epub("libro.epub", design="aec_engineering")
 book.to_manuscript("manuscrito.docx")
 ```
 

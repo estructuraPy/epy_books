@@ -2,13 +2,13 @@ from __future__ import annotations
 
 import pytest
 
-from epy_books._core._loader import asset_path, read_manifest
+from epy_books._core._loader import asset_path, read_epyson
 
-_BRANDING = read_manifest("media_assets")["branding"]
+_BRANDING = read_epyson("media_assets")["branding"]
 
 
 def test_header_names_the_file():
-    assert read_manifest("media_assets")["manifest_id"] == "media_assets"
+    assert read_epyson("media_assets")["medium_id"] == "media_assets"
 
 
 @pytest.mark.parametrize("name", _BRANDING)

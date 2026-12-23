@@ -44,11 +44,11 @@ def _fake_render(self, output_dir, *, formats=("pdf", "docx", "html")):
 def test_profile_and_design_helpers(project: Path):
     book = Book.from_file(project / "coordinacion" / "libro.json")
     assert book.profile("et_submission").id == "et_submission"
-    assert book.design("aec_ingenieria").id == "aec_ingenieria"
+    assert book.design("aec_engineering").id == "aec_engineering"
     assert book.profile_id
     assert book.design_id
-    assert book.render_notes("aec_ingenieria", "pdf") == []
-    assert book.render_notes("aec_ingenieria", "epub") == []
+    assert book.render_notes("aec_engineering", "pdf") == []
+    assert book.render_notes("aec_engineering", "epub") == []
 
 
 def test_exports(project: Path, monkeypatch):
@@ -92,16 +92,16 @@ def test_book_without_store_raises(project: Path):
 
 def test_design_notes_branch(project: Path):
     book = Book.from_file(project / "coordinacion" / "libro.json")
-    design = get_design("aec_ingenieria")
-    assert design.to_epy_docs()["design_id"] == "aec_ingenieria"
-    book.apply_design(get_design("tecnologia"))
-    assert book.design_id == "tecnologia"
+    design = get_design("aec_engineering")
+    assert design.to_epy_docs()["design_id"] == "aec_engineering"
+    book.apply_design(get_design("technology"))
+    assert book.design_id == "technology"
     store = project / "coordinacion" / "Libro_Prueba.kepy"
     book.to_store(store)
-    book.apply_design(get_design("salud"))
+    book.apply_design(get_design("health"))
     saved = _open_store(Book.from_file(store)).design()
     assert saved is not None
-    assert saved["design_id"] == "salud"
+    assert saved["design_id"] == "health"
 
 
 def test_pdf_check_rejects_replacement_glyph(project: Path, monkeypatch):
@@ -175,13 +175,13 @@ def test_book_bodies_relative_and_preflight(project: Path, monkeypatch):
     page.insert_text((72, 72), "x")
     document.save(pdf)
     document.close()
-    assert book.preflight(pdf, design="et_manuscrito").pages == 1
+    assert book.preflight(pdf, design="et_manuscript").pages == 1
     book.close()
 
 
 def test_book_helpers_and_errors(project: Path, monkeypatch):
     book = Book.from_file(project / "coordinacion" / "libro.json")
-    assert _default_design() == "aec_ingenieria"
+    assert _default_design() == "aec_engineering"
     monkeypatch.setattr(book_module, "_settings", lambda: {})
     with pytest.raises(KeyError, match="default_design"):
         _default_design()
@@ -299,7 +299,7 @@ def test_render_uses_store_bodies(project: Path):
     )
     renderer = BookRenderer(
         reopened.manifest,
-        get_design("et_manuscrito"),
+        get_design("et_manuscript"),
         bodies=bodies,
         identity="academic",
         page_format="book",

@@ -5,7 +5,7 @@ from epy_books._core._loader import read_epyson
 
 
 def test_header_names_the_file():
-    assert read_epyson("settings")["config_id"] == "settings"
+    assert read_epyson("settings")["setting_id"] == "settings"
 
 
 def test_defaults_name_existing_catalog_entries():

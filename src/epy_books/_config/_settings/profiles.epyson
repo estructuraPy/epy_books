@@ -1,5 +1,5 @@
 {
-  "config_id": "profiles",
+  "setting_id": "profiles",
   "version": "1.0.0",
   "description": "Editorial book profiles published by epy_books; a profile may declare the imprint printed on the cover (empty prints none).",
   "audit_status": "n_a",
@@ -13,7 +13,7 @@
       "description": "Manuscript for editorial evaluation and peer review.",
       "language": "es",
       "kind": "submission",
-      "design_default": "et_manuscrito",
+      "design_default": "et_manuscript",
       "output_formats": ["docx", "pdf"],
       "manuscript": {
         "font_family": "Arial",
@@ -35,13 +35,13 @@
       }
     },
     {
-      "id": "aec_ingenieria",
+      "id": "aec_engineering",
       "name": "AEC - Ingeniería",
       "imprint": "",
       "description": "Structural, civil and construction engineering books.",
       "language": "es",
       "kind": "technical",
-      "design_default": "aec_ingenieria",
+      "design_default": "aec_engineering",
       "output_formats": ["pdf", "docx", "html", "epub"],
       "manuscript": {
         "font_family": "Arial",
@@ -63,13 +63,13 @@
       }
     },
     {
-      "id": "aec_arquitectura",
+      "id": "aec_architecture",
       "name": "AEC - Arquitectura",
       "imprint": "",
       "description": "Architecture and design books with image-led layouts.",
       "language": "es",
       "kind": "design",
-      "design_default": "aec_arquitectura",
+      "design_default": "aec_architecture",
       "output_formats": ["pdf", "docx", "html", "epub"],
       "manuscript": {
         "font_family": "Arial",
@@ -91,13 +91,13 @@
       }
     },
     {
-      "id": "aec_construccion",
+      "id": "aec_construction",
       "name": "AEC - Construccion",
       "imprint": "",
       "description": "Construction, supervision and field books.",
       "language": "es",
       "kind": "technical",
-      "design_default": "aec_construccion",
+      "design_default": "aec_construction",
       "output_formats": ["pdf", "docx", "html", "epub"],
       "manuscript": {
         "font_family": "Arial",
@@ -119,13 +119,13 @@
       }
     },
     {
-      "id": "tecnologia",
+      "id": "technology",
       "name": "Tecnologia y software",
       "imprint": "",
       "description": "Programming, data and software engineering books.",
       "language": "es",
       "kind": "technical",
-      "design_default": "tecnologia",
+      "design_default": "technology",
       "output_formats": ["pdf", "docx", "html", "epub"],
       "manuscript": {
         "font_family": "Arial",
@@ -147,13 +147,13 @@
       }
     },
     {
-      "id": "salud",
+      "id": "health",
       "name": "Ciencias de la Salud",
       "imprint": "",
       "description": "Health sciences and clinical books.",
       "language": "es",
       "kind": "technical",
-      "design_default": "salud",
+      "design_default": "health",
       "output_formats": ["pdf", "docx", "html", "epub"],
       "manuscript": {
         "font_family": "Arial",
@@ -175,13 +175,13 @@
       }
     },
     {
-      "id": "negocios",
+      "id": "business",
       "name": "Negocios",
       "imprint": "",
       "description": "Management, economics and business books.",
       "language": "es",
       "kind": "professional",
-      "design_default": "negocios",
+      "design_default": "business",
       "output_formats": ["pdf", "docx", "html", "epub"],
       "manuscript": {
         "font_family": "Arial",
@@ -203,13 +203,13 @@
       }
     },
     {
-      "id": "humanidades",
+      "id": "humanities",
       "name": "Humanidades",
       "imprint": "",
       "description": "Humanities and social science books.",
       "language": "es",
       "kind": "academic",
-      "design_default": "humanidades",
+      "design_default": "humanities",
       "output_formats": ["pdf", "docx", "html", "epub"],
       "manuscript": {
         "font_family": "Arial",
@@ -231,13 +231,13 @@
       }
     },
     {
-      "id": "derecho",
+      "id": "law",
       "name": "Derecho",
       "imprint": "",
       "description": "Legal books and casebooks.",
       "language": "es",
       "kind": "academic",
-      "design_default": "derecho",
+      "design_default": "law",
       "output_formats": ["pdf", "docx", "html", "epub"],
       "manuscript": {
         "font_family": "Arial",
@@ -259,13 +259,13 @@
       }
     },
     {
-      "id": "educacion",
+      "id": "education",
       "name": "Educacion",
       "imprint": "",
       "description": "Textbooks, workbooks and teaching guides.",
       "language": "es",
       "kind": "textbook",
-      "design_default": "educacion",
+      "design_default": "education",
       "output_formats": ["pdf", "docx", "html", "epub"],
       "manuscript": {
         "font_family": "Arial",
@@ -287,13 +287,13 @@
       }
     },
     {
-      "id": "divulgacion",
+      "id": "popular_science",
       "name": "Divulgacion",
       "imprint": "",
       "description": "General-interest and trade books.",
       "language": "es",
       "kind": "trade",
-      "design_default": "divulgacion",
+      "design_default": "popular_science",
       "output_formats": ["pdf", "docx", "html", "epub"],
       "manuscript": {
         "font_family": "Arial",

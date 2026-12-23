@@ -10,7 +10,7 @@ _ROWS = read_epyson("designs")["designs"]
 
 
 def test_header_names_the_file():
-    assert read_epyson("designs")["config_id"] == "designs"
+    assert read_epyson("designs")["setting_id"] == "designs"
 
 
 def test_every_row_is_listed_by_the_catalog():
@@ -51,9 +51,10 @@ def test_every_design_names_an_identity_the_owner_publishes():
 
 
 def test_design_names_are_the_owners_in_both_languages():
-    assert dict(available_designs("es"))["derecho"] == "Derecho"
-    assert dict(available_designs("en"))["derecho"] == "Law"
-    assert dict(available_designs("en"))["aec_ingenieria"] == "AEC Engineering"
+    assert dict(available_designs("es"))["law"] == "Derecho"
+    assert dict(available_designs("en"))["law"] == "Law"
+    english = dict(available_designs("en"))
+    assert english["aec_engineering"] == "AEC Engineering"
 
 
 def test_a_design_the_owner_has_no_profile_for_is_refused(monkeypatch):

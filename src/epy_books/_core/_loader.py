@@ -6,10 +6,8 @@ from pathlib import Path
 from typing import Any
 
 from epy_kepygit.epy_suite_connect import ConfigStore
-from epy_kepygit.epy_suite_connect import read_epyson as _read_file
 
-_REQUIRED_KEYS = ("config_id", "version", "description", "audit_status")
-_MANIFEST_KEYS = ("manifest_id", "version", "description", "audit_status")
+_HEADER_KEYS = ("version", "description", "audit_status")
 
 
 def config_dir() -> Path:
@@ -17,41 +15,30 @@ def config_dir() -> Path:
     return Path(__file__).resolve().parent.parent / "_config"
 
 
-_STORE = ConfigStore("epy_books", config_dir())
-
-
-def _find(name: str, suffix: str) -> Path:
-    """Return the file for ``name``, or the user entry that replaces it."""
-    matches = sorted(config_dir().glob(f"*/{name}{suffix}"))
-    if not matches:
-        raise FileNotFoundError(
-            f"no {name}{suffix} under {config_dir()} (one level-2 folder "
-            "must hold it)"
-        )
-    return _STORE.file(matches[0])
-
-
-def _read_json(path: Path, id_key: str, required: tuple[str, ...]) -> Any:
-    data = _read_file(path)
-    for key in required:
-        if key not in data:
-            raise ValueError(f"{path.name} is missing {key!r}")
-    if data[id_key] != path.stem:
-        raise ValueError(
-            f"{path.name} declares {id_key}={data[id_key]!r}; "
-            f"expected {path.stem!r}"
-        )
-    return data
+def _store() -> ConfigStore:
+    """Return the overlaid view of the ``_config`` folder."""
+    return ConfigStore("epy_books", config_dir())
 
 
 def read_epyson(name: str) -> dict[str, Any]:
-    """Read one bundled catalog and validate its standard header."""
-    return _read_json(_find(name, ".epyson"), "config_id", _REQUIRED_KEYS)
+    """Read one bundled catalog or asset manifest and validate its header.
 
-
-def read_manifest(name: str) -> dict[str, Any]:
-    """Read one asset manifest and validate its standard header."""
-    return _read_json(_find(name, ".epyson"), "manifest_id", _MANIFEST_KEYS)
+    The file is read through epy_kepygit's store, which applies the user
+    overlay and refuses, by name, a file whose first key is not
+    ``<singular of its folder>_id`` equal to its stem. The standard header
+    keys are checked here.
+    """
+    matches = sorted(config_dir().glob(f"*/{name}.epyson"))
+    if not matches:
+        raise FileNotFoundError(
+            f"no {name}.epyson under {config_dir()} (one level-2 folder "
+            "must hold it)"
+        )
+    data = _store().read_config(matches[0].parent.name, name)
+    for key in _HEADER_KEYS:
+        if key not in data:
+            raise ValueError(f"{name}.epyson is missing {key!r}")
+    return data
 
 
 def asset_path(theme: str, name: str) -> Path:

@@ -94,7 +94,7 @@ def test_render_book_delegates(project: Path, monkeypatch):
         title="Libro",
         author="Autor",
         language="es",
-        design=get_design("aec_ingenieria"),
+        design=get_design("aec_engineering"),
         identity="classic",
         page_format="book",
         formats=("pdf", "docx"),
@@ -117,7 +117,7 @@ def test_render_book_reports_missing_docs(project: Path, monkeypatch):
             title="Libro",
             author="Autor",
             language="es",
-            design=get_design("aec_ingenieria"),
+            design=get_design("aec_engineering"),
             identity="classic",
             page_format="book",
             formats=("pdf",),
@@ -145,7 +145,7 @@ def _render(project, monkeypatch, identity, page_format):
         title="Libro",
         author="Autor",
         language="es",
-        design=get_design("aec_ingenieria"),
+        design=get_design("aec_engineering"),
         identity=identity,
         page_format=page_format,
         formats=("pdf",),
@@ -162,7 +162,7 @@ def test_standard_page_carries_the_design_and_the_identity(
     kind, payload = kwargs["design"]
     assert kind == "design"
     assert payload["layout_style"] == "handwritten"
-    assert payload["design_id"] == "aec_ingenieria"
+    assert payload["design_id"] == "aec_engineering"
 
 
 def test_composed_format_owns_its_page_so_no_design_geometry(
@@ -196,7 +196,7 @@ def test_the_standard_page_is_the_book_entry_of_the_format_axis():
 
 
 def test_book_design_reads_the_owner_profile_in_inches():
-    design = docs_bridge.book_design("aec_ingenieria")
+    design = docs_bridge.book_design("aec_engineering")
     assert design["identity"] == "academic"
     assert design["page"] == {
         "width_in": 8.5,

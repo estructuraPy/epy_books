@@ -1,5 +1,5 @@
 {
-  "config_id": "designs",
+  "setting_id": "designs",
   "version": "2.0.0",
   "description": "Book design type sizes kept by epy_books. Each design id is the suffix of the epy_docs document profile book_<id>, which owns the display name, page, margins, identity, description and components; the type sizes are not published there yet.",
   "audit_status": "n_a",
@@ -7,47 +7,47 @@
   "references": {"entries": []},
   "designs": [
     {
-      "id": "et_manuscrito",
+      "id": "et_manuscript",
       "typography": {"body_size_pt": 12.0, "leading": 1.5, "heading_scale": 1.2, "caption_size_pt": 10.0, "code_size_pt": 9.0}
     },
     {
-      "id": "aec_ingenieria",
+      "id": "aec_engineering",
       "typography": {"body_size_pt": 11.0, "leading": 1.35, "heading_scale": 1.25, "caption_size_pt": 9.0, "code_size_pt": 8.5}
     },
     {
-      "id": "aec_arquitectura",
+      "id": "aec_architecture",
       "typography": {"body_size_pt": 10.5, "leading": 1.4, "heading_scale": 1.35, "caption_size_pt": 9.0, "code_size_pt": 8.5}
     },
     {
-      "id": "aec_construccion",
+      "id": "aec_construction",
       "typography": {"body_size_pt": 10.5, "leading": 1.4, "heading_scale": 1.25, "caption_size_pt": 9.0, "code_size_pt": 8.5}
     },
     {
-      "id": "tecnologia",
+      "id": "technology",
       "typography": {"body_size_pt": 10.5, "leading": 1.4, "heading_scale": 1.25, "caption_size_pt": 9.0, "code_size_pt": 8.5}
     },
     {
-      "id": "salud",
+      "id": "health",
       "typography": {"body_size_pt": 10.5, "leading": 1.4, "heading_scale": 1.2, "caption_size_pt": 9.0, "code_size_pt": 8.5}
     },
     {
-      "id": "negocios",
+      "id": "business",
       "typography": {"body_size_pt": 10.5, "leading": 1.4, "heading_scale": 1.25, "caption_size_pt": 9.0, "code_size_pt": 8.5}
     },
     {
-      "id": "humanidades",
+      "id": "humanities",
       "typography": {"body_size_pt": 11.0, "leading": 1.4, "heading_scale": 1.2, "caption_size_pt": 9.0, "code_size_pt": 8.5}
     },
     {
-      "id": "derecho",
+      "id": "law",
       "typography": {"body_size_pt": 11.0, "leading": 1.4, "heading_scale": 1.2, "caption_size_pt": 9.0, "code_size_pt": 8.5}
     },
     {
-      "id": "educacion",
+      "id": "education",
       "typography": {"body_size_pt": 11.0, "leading": 1.4, "heading_scale": 1.25, "caption_size_pt": 9.0, "code_size_pt": 8.5}
     },
     {
-      "id": "divulgacion",
+      "id": "popular_science",
       "typography": {"body_size_pt": 10.5, "leading": 1.35, "heading_scale": 1.2, "caption_size_pt": 8.5, "code_size_pt": 8.0}
     },
     {
