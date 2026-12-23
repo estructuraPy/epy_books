@@ -6,8 +6,9 @@ import re
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
-from epy_export import BackendUnavailableError, available, load_backend
+from epy_export.epy_suite_connect import BackendUnavailableError, load_backend
 from epy_export.epy_suite_connect import docs_asset as _shared_docs_asset
+from epy_export.epy_suite_connect import engine_available as available
 
 if TYPE_CHECKING:
     from epy_books._core._catalog import DesignSpec

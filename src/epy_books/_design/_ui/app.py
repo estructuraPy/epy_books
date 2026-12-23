@@ -10,10 +10,11 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import cast
 
-from epy_export import ORGANIZATION, apply_chrome
 from epy_export.epy_suite_connect import (
+    ORGANIZATION,
     AppHeader,
     WorkflowGuide,
+    apply_chrome,
     install_header,
 )
 from PySide6.QtCore import QSettings, Qt

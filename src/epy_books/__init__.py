@@ -17,7 +17,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from epy_export import pin_system_icu
+from epy_export.epy_suite_connect import pin_system_icu
 
 from epy_books._core._catalog import (
     BookProfile,
