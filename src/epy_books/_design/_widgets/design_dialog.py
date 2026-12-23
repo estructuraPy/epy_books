@@ -31,7 +31,7 @@ class DesignDialog(QDialog):
     def __init__(self, design: dict[str, Any]) -> None:
         """Build the dialog from the current design mapping."""
         super().__init__()
-        self.setWindowTitle(i18n.tr("Interior design"))
+        self.setWindowTitle(i18n.TRANSLATOR.tr("Interior design"))
         page = design["page"]
         margins = design["margins"]
         typography = design["typography"]
@@ -43,7 +43,7 @@ class DesignDialog(QDialog):
             self._sizes[f"{size[0]:g} x {size[1]:g}"] = size
         self.page = QComboBox()
         for label in self._sizes:
-            self.page.addItem(i18n.tr(label))
+            self.page.addItem(i18n.TRANSLATOR.tr(label))
         self.page.setCurrentIndex(list(self._sizes.values()).index(size))
 
         self.top = _margin(margins["top_in"])
@@ -53,18 +53,18 @@ class DesignDialog(QDialog):
         self.body = QSpinBox()
         self.body.setRange(9, 14)
         self.body.setValue(round(float(typography["body_size_pt"])))
-        self.running = QCheckBox(i18n.tr("Running heads"))
+        self.running = QCheckBox(i18n.TRANSLATOR.tr("Running heads"))
         self.running.setChecked(bool(components["running_head"]))
-        self.index = QCheckBox(i18n.tr("Analytic index"))
+        self.index = QCheckBox(i18n.TRANSLATOR.tr("Analytic index"))
         self.index.setChecked(bool(components["index"]))
 
         form = QFormLayout(self)
-        form.addRow(i18n.tr("Page"), self.page)
-        form.addRow(i18n.tr("Top margin"), self.top)
-        form.addRow(i18n.tr("Bottom margin"), self.bottom)
-        form.addRow(i18n.tr("Inside margin"), self.inside)
-        form.addRow(i18n.tr("Outside margin"), self.outside)
-        form.addRow(i18n.tr("Body (pt)"), self.body)
+        form.addRow(i18n.TRANSLATOR.tr("Page"), self.page)
+        form.addRow(i18n.TRANSLATOR.tr("Top margin"), self.top)
+        form.addRow(i18n.TRANSLATOR.tr("Bottom margin"), self.bottom)
+        form.addRow(i18n.TRANSLATOR.tr("Inside margin"), self.inside)
+        form.addRow(i18n.TRANSLATOR.tr("Outside margin"), self.outside)
+        form.addRow(i18n.TRANSLATOR.tr("Body (pt)"), self.body)
         form.addRow("", self.running)
         form.addRow("", self.index)
         buttons = QDialogButtonBox(

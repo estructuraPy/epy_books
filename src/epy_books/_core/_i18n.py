@@ -9,10 +9,6 @@ from epy_export.epy_suite_connect import Translator
 __all__ = [
     "LANGUAGES",
     "TRANSLATOR",
-    "current_language",
-    "on_language_changed",
-    "set_language",
-    "tr",
 ]
 
 LANGUAGES = {"en": "English", "es": "Español"}
@@ -119,7 +115,3 @@ TRANSLATOR = Translator(
     {"en": _EN, "es": _ES}, LANGUAGES, language=_START_LANGUAGE
 )
 """The language state of this application (epy_export owns the mechanism)."""
-tr = TRANSLATOR.tr
-set_language = TRANSLATOR.set_language
-current_language = TRANSLATOR.current_language
-on_language_changed = TRANSLATOR.on_language_changed

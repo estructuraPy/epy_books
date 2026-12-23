@@ -7,6 +7,7 @@ from collections.abc import Mapping
 from pathlib import Path
 
 from epy_export.epy_suite_connect import (
+    BackendUnavailableError,
     DiagramError,
     diagram_image_owner,
     expand_diagram_blocks_as_images,
@@ -16,7 +17,6 @@ from epy_books._core._catalog import DesignSpec
 from epy_books._core._index import annotate_headings
 from epy_books._core._manifest import BookManifest
 from epy_books.epy_suite_connect._adapters.docs_bridge import (
-    DocsUnavailableError,
     docs_asset,
     render_book,
 )
@@ -133,7 +133,7 @@ class BookRenderer:
                     csl=_csl(),
                 )
             return produced
-        except DocsUnavailableError as exc:
+        except BackendUnavailableError as exc:
             raise RenderError(str(exc)) from exc
 
     def _draw_diagrams(self, markdown: str, output_dir: Path) -> str:

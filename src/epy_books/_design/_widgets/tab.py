@@ -63,7 +63,8 @@ class BookTab(QWidget):
         )
 
         self.design = QComboBox()
-        for design_id, name in available_designs(i18n.current_language()):
+        language = i18n.TRANSLATOR.current_language()
+        for design_id, name in available_designs(language):
             self.design.addItem(name, design_id)
         self.design.setCurrentIndex(
             max(0, self.design.findData(self.book.design_id))
@@ -90,7 +91,7 @@ class BookTab(QWidget):
 
         self.chapters = QTableWidget(0, 3)
         self.chapters.setHorizontalHeaderLabels(
-            ["#", i18n.tr("Chapter"), i18n.tr("File")]
+            ["#", i18n.TRANSLATOR.tr("Chapter"), i18n.TRANSLATOR.tr("File")]
         )
         self.chapters.horizontalHeader().setStretchLastSection(True)
         self.chapters.itemSelectionChanged.connect(self._show_chapter)
@@ -135,21 +136,21 @@ class BookTab(QWidget):
         layout.addLayout(actions)
 
     def _lbl(self, key: str) -> QLabel:
-        label = QLabel(i18n.tr(key))
+        label = QLabel(i18n.TRANSLATOR.tr(key))
         self._texts.append((label.setText, key))
         return label
 
     def _btn(self, key: str) -> QPushButton:
-        button = QPushButton(i18n.tr(key))
+        button = QPushButton(i18n.TRANSLATOR.tr(key))
         self._texts.append((button.setText, key))
         return button
 
     def retranslate(self) -> None:
         """Relabel the controls after a language change."""
         for setter, key in self._texts:
-            setter(i18n.tr(key))
+            setter(i18n.TRANSLATOR.tr(key))
         self.chapters.setHorizontalHeaderLabels(
-            ["#", i18n.tr("Chapter"), i18n.tr("File")]
+            ["#", i18n.TRANSLATOR.tr("Chapter"), i18n.TRANSLATOR.tr("File")]
         )
         self._build_galleries()
 
@@ -166,7 +167,7 @@ class BookTab(QWidget):
         for axis, box in self._gallery_boxes.items():
             gallery = AppearanceGallery(
                 axis,
-                language=i18n.current_language(),
+                language=i18n.TRANSLATOR.current_language(),
                 size=_THUMBNAIL,
                 current_id=selected[axis],
             )
@@ -194,10 +195,10 @@ class BookTab(QWidget):
         if page_format not in docs_bridge.list_page_formats():
             QMessageBox.information(
                 self,
-                i18n.tr("Page format"),
-                i18n.tr("{name} is not a book page format.").format(
+                i18n.TRANSLATOR.tr("Page format"),
+                i18n.TRANSLATOR.tr("{name} is not a book page format.").format(
                     name=appearance_label(
-                        FORMAT, page_format, i18n.current_language()
+                        FORMAT, page_format, i18n.TRANSLATOR.current_language()
                     )
                 ),
             )
@@ -217,13 +218,15 @@ class BookTab(QWidget):
         if row < 0 or row >= len(self.book.manifest.chapters):
             QMessageBox.information(
                 self,
-                i18n.tr("Insert diagram"),
-                i18n.tr("Select the chapter that receives the diagram."),
+                i18n.TRANSLATOR.tr("Insert diagram"),
+                i18n.TRANSLATOR.tr(
+                    "Select the chapter that receives the diagram."
+                ),
             )
             return
         dialog = DiagramInsertDialog(
             diagram_owner(),
-            language=i18n.current_language(),
+            language=i18n.TRANSLATOR.current_language(),
             identity_id=self.book.identity,
             parent=self,
         )
@@ -244,7 +247,7 @@ class BookTab(QWidget):
             text = self.book.text_for(chapter.source)
         except FileNotFoundError:
             text = ""
-        self.preview.setMarkdown(text or i18n.tr("No content."))
+        self.preview.setMarkdown(text or i18n.TRANSLATOR.tr("No content."))
 
     def close(self) -> bool:
         """Close the book store, then the tab."""
@@ -257,13 +260,13 @@ class BookTab(QWidget):
         if result.ok:
             QMessageBox.information(
                 self,
-                i18n.tr("Validation"),
-                i18n.tr("The book passes."),
+                i18n.TRANSLATOR.tr("Validation"),
+                i18n.TRANSLATOR.tr("The book passes."),
             )
             return
         QMessageBox.warning(
             self,
-            i18n.tr("Validation"),
+            i18n.TRANSLATOR.tr("Validation"),
             "\n".join(item.message for item in result),
         )
 
@@ -283,13 +286,15 @@ class BookTab(QWidget):
         )
         self.book.apply_design(updated)
         QMessageBox.information(
-            self, i18n.tr("Design"), i18n.tr("Design updated.")
+            self,
+            i18n.TRANSLATOR.tr("Design"),
+            i18n.TRANSLATOR.tr("Design updated."),
         )
 
     def _export_pdf(self) -> None:
         target, _ = QFileDialog.getSaveFileName(
             self,
-            i18n.tr("Export PDF"),
+            i18n.TRANSLATOR.tr("Export PDF"),
             f"{self.book.manifest.stem}.pdf",
             "PDF (*.pdf)",
         )
@@ -298,8 +303,12 @@ class BookTab(QWidget):
         try:
             self.book.to_pdf(target, design=str(self.design.currentData()))
         except Exception as exc:
-            QMessageBox.critical(self, i18n.tr("Export PDF"), str(exc))
+            QMessageBox.critical(
+                self, i18n.TRANSLATOR.tr("Export PDF"), str(exc)
+            )
             return
         QMessageBox.information(
-            self, i18n.tr("Export PDF"), i18n.tr("PDF generated.")
+            self,
+            i18n.TRANSLATOR.tr("Export PDF"),
+            i18n.TRANSLATOR.tr("PDF generated."),
         )

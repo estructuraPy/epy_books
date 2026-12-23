@@ -69,10 +69,13 @@ class BookWindow(QMainWindow):
         """Build the window, toolbar, menu and guide."""
         super().__init__()
         self._settings = QSettings(ORGANIZATION, APP_NAME)
-        saved = str(self._settings.value("language", i18n.current_language()))
-        i18n.set_language(saved if saved in i18n.LANGUAGES else "es")
+        translator = i18n.TRANSLATOR
+        saved = str(
+            self._settings.value("language", translator.current_language())
+        )
+        translator.set_language(saved if saved in i18n.LANGUAGES else "es")
         self._texts: list[tuple[Callable[[str], None], str]] = []
-        self.setWindowTitle(i18n.tr("app"))
+        self.setWindowTitle(i18n.TRANSLATOR.tr("app"))
         self.resize(1280, 820)
         self.setWindowIcon(QIcon())
         self.tabs = QTabWidget()
@@ -87,31 +90,31 @@ class BookWindow(QMainWindow):
             install_header(
                 self,
                 title="ePy Books",
-                subtitle=i18n.tr(
+                subtitle=i18n.TRANSLATOR.tr(
                     "Books: editorial design, history and export."
                 ),
                 guide_dock=self.guide_dock,
-                language=i18n.current_language(),
+                language=i18n.TRANSLATOR.current_language(),
             ),
         )
-        self.statusBar().showMessage(i18n.tr("Ready"))
-        i18n.on_language_changed(self._retranslate)
+        self.statusBar().showMessage(i18n.TRANSLATOR.tr("Ready"))
+        i18n.TRANSLATOR.on_language_changed(self._retranslate)
         self._retranslate()
 
     def _action(self, key: str, menu=None) -> QAction:
-        action = QAction(i18n.tr(key), self)
+        action = QAction(i18n.TRANSLATOR.tr(key), self)
         self._texts.append((action.setText, key))
         if menu is not None:
             menu.addAction(action)
         return action
 
     def _menu(self, key: str):
-        menu = self.menuBar().addMenu(i18n.tr(key))
+        menu = self.menuBar().addMenu(i18n.TRANSLATOR.tr(key))
         self._texts.append((menu.setTitle, key))
         return menu
 
     def _build_toolbar(self) -> None:
-        self.toolbar = QToolBar(i18n.tr("Main"))
+        self.toolbar = QToolBar(i18n.TRANSLATOR.tr("Main"))
         self.toolbar.setMovable(False)
         self.addToolBar(self.toolbar)
         self._texts.append((self.toolbar.setWindowTitle, "Main"))
@@ -128,10 +131,10 @@ class BookWindow(QMainWindow):
             _STEPS,
             _STAGES,
             self._go,
-            translate=i18n.tr,
-            on_language_changed=i18n.on_language_changed,
+            translate=i18n.TRANSLATOR.tr,
+            on_language_changed=i18n.TRANSLATOR.on_language_changed,
         )
-        self.guide_dock = QDockWidget(i18n.tr("Step by step"), self)
+        self.guide_dock = QDockWidget(i18n.TRANSLATOR.tr("Step by step"), self)
         self.guide_dock.setObjectName("guide")
         self.guide_dock.setMinimumWidth(330)
         self.guide_dock.setWidget(self.guide)
@@ -155,13 +158,13 @@ class BookWindow(QMainWindow):
         )
         self.insert_diagram_action.triggered.connect(self._insert_diagram)
         view = self._menu("View")
-        self.language_menu = view.addMenu(i18n.tr("Language"))
+        self.language_menu = view.addMenu(i18n.TRANSLATOR.tr("Language"))
         self._texts.append((self.language_menu.setTitle, "Language"))
         self._language_actions: dict[str, QAction] = {}
         for code, name in i18n.LANGUAGES.items():
             action = QAction(name, self)
             action.setCheckable(True)
-            action.setChecked(code == i18n.current_language())
+            action.setChecked(code == i18n.TRANSLATOR.current_language())
             action.setData(code)
             action.triggered.connect(self._set_language)
             self.language_menu.addAction(action)
@@ -178,32 +181,32 @@ class BookWindow(QMainWindow):
     def _about(self) -> None:
         QMessageBox.about(
             self,
-            i18n.tr("About ePy Books"),
+            i18n.TRANSLATOR.tr("About ePy Books"),
             "ePy Books",
         )
 
     def _retranslate(self) -> None:
-        self.setWindowTitle(i18n.tr("app"))
+        self.setWindowTitle(i18n.TRANSLATOR.tr("app"))
         for setter, key in self._texts:
-            setter(i18n.tr(key))
-        self.header.set_language(i18n.current_language())
+            setter(i18n.TRANSLATOR.tr(key))
+        self.header.set_language(i18n.TRANSLATOR.current_language())
         self.header.set_texts(
             "ePy Books",
-            i18n.tr("Books: editorial design, history and export."),
+            i18n.TRANSLATOR.tr("Books: editorial design, history and export."),
         )
         self._sync_language_checks()
         for index in range(self.tabs.count()):
             cast("BookTab", self.tabs.widget(index)).retranslate()
         if self.tabs.count() == 0:
-            self.statusBar().showMessage(i18n.tr("Ready"))
+            self.statusBar().showMessage(i18n.TRANSLATOR.tr("Ready"))
 
     def _sync_language_checks(self) -> None:
         for code, action in self._language_actions.items():
-            action.setChecked(code == i18n.current_language())
+            action.setChecked(code == i18n.TRANSLATOR.current_language())
 
     def _set_language(self) -> None:
         code = str(cast("QAction", self.sender()).data())
-        i18n.set_language(code)
+        i18n.TRANSLATOR.set_language(code)
         self._sync_language_checks()
         self._settings.setValue("language", code)
 
@@ -227,9 +230,9 @@ class BookWindow(QMainWindow):
         """Ask for a project file and open it."""
         path, _ = QFileDialog.getOpenFileName(
             self,
-            i18n.tr("Open book"),
+            i18n.TRANSLATOR.tr("Open book"),
             str(Path.home()),
-            i18n.tr("Book (*.json *.kepy);;All files (*)"),
+            i18n.TRANSLATOR.tr("Book (*.json *.kepy);;All files (*)"),
         )
         if path:
             self.open_path(path)
@@ -241,8 +244,8 @@ class BookWindow(QMainWindow):
         except Exception as exc:
             QMessageBox.critical(
                 self,
-                i18n.tr("Open book"),
-                i18n.tr("Could not open: {error}", {"error": exc}),
+                i18n.TRANSLATOR.tr("Open book"),
+                i18n.TRANSLATOR.tr("Could not open: {error}", {"error": exc}),
             )
             return
         index = self.tabs.addTab(tab, tab.book.manifest.title)
@@ -251,7 +254,7 @@ class BookWindow(QMainWindow):
 
     def open_demo(self) -> None:
         """Open the writable copy of the bundled demo book."""
-        self.open_path(demo_project_path(i18n.current_language()))
+        self.open_path(demo_project_path(i18n.TRANSLATOR.current_language()))
 
     def _current_tab(self) -> BookTab | None:
         return cast("BookTab | None", self.tabs.currentWidget())

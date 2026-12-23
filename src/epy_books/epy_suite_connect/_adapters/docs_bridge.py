@@ -6,9 +6,9 @@ import re
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
-from epy_export.epy_suite_connect import BackendUnavailableError, load_backend
 from epy_export.epy_suite_connect import docs_asset as _shared_docs_asset
 from epy_export.epy_suite_connect import engine_available as available
+from epy_export.epy_suite_connect import load_backend
 
 if TYPE_CHECKING:
     from epy_books._core._catalog import DesignSpec
@@ -36,10 +36,6 @@ STANDARD_FORMAT = "book"
 
 It is the ``book`` entry of the shared format axis, so the gallery tile
 and the stored choice use the same id."""
-
-#: One condition, one name: the engine or its door cannot be reached.
-DocsUnavailableError = BackendUnavailableError
-
 
 def epy_docs_available() -> bool:
     """Return whether this machine can render through epy_docs."""
@@ -86,7 +82,7 @@ def docs_asset(asset_id: str) -> Path:
         The absolute path of the file.
 
     Raises:
-        DocsUnavailableError: Naming what is missing, when epy_docs cannot
+        BackendUnavailableError: Naming what is missing, when epy_docs cannot
             be reached.
     """
     door = load_backend(IDENTITY_DOOR, why=f"resolve the asset {asset_id!r}")

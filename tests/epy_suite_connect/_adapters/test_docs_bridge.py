@@ -4,6 +4,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
+from epy_export.epy_suite_connect import BackendUnavailableError
 
 from epy_books import get_design
 from epy_books.epy_suite_connect._adapters import docs_bridge
@@ -46,10 +47,10 @@ def test_docs_available_asks_the_shared_route(monkeypatch):
 
 def test_docs_unavailable_is_the_family_error(monkeypatch):
     def refuse(module, *, why):
-        raise docs_bridge.DocsUnavailableError(f"{why} needs {module}")
+        raise BackendUnavailableError(f"{why} needs {module}")
 
     monkeypatch.setattr(docs_bridge, "load_backend", refuse)
-    with pytest.raises(docs_bridge.DocsUnavailableError, match="epy_docs"):
+    with pytest.raises(BackendUnavailableError, match="epy_docs"):
         docs_bridge._docs()
 
 
@@ -107,10 +108,10 @@ def test_render_book_delegates(project: Path, monkeypatch):
 
 def test_render_book_reports_missing_docs(project: Path, monkeypatch):
     def fail():
-        raise docs_bridge.DocsUnavailableError("missing")
+        raise BackendUnavailableError("missing")
 
     monkeypatch.setattr(docs_bridge, "_docs", fail)
-    with pytest.raises(docs_bridge.DocsUnavailableError):
+    with pytest.raises(BackendUnavailableError):
         docs_bridge.render_book(
             "# Libro",
             project / "out",
@@ -232,10 +233,10 @@ def test_docs_asset_resolves_the_owners_citation_style():
 
 def test_docs_asset_refuses_when_the_owner_is_unreachable(monkeypatch):
     def refuse(module, *, why):
-        raise docs_bridge.DocsUnavailableError(f"{why} needs {module}")
+        raise BackendUnavailableError(f"{why} needs {module}")
 
     monkeypatch.setattr(docs_bridge, "load_backend", refuse)
-    with pytest.raises(docs_bridge.DocsUnavailableError, match="csl_apa"):
+    with pytest.raises(BackendUnavailableError, match="csl_apa"):
         docs_bridge.docs_asset("csl_apa")
 
 

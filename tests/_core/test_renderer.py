@@ -3,13 +3,11 @@ from __future__ import annotations
 from pathlib import Path
 
 import pytest
+from epy_export.epy_suite_connect import BackendUnavailableError
 
 from epy_books import Book, get_design
 from epy_books._core import _renderer
 from epy_books._core._renderer import BookRenderer, RenderError, compose_book
-from epy_books.epy_suite_connect._adapters.docs_bridge import (
-    DocsUnavailableError,
-)
 
 
 def test_compose_book_order(project: Path):
@@ -120,7 +118,7 @@ def test_renderer_docs_unavailable(project: Path, monkeypatch):
     )
 
     def fail(*args, **kwargs):
-        raise DocsUnavailableError("x")
+        raise BackendUnavailableError("x")
 
     monkeypatch.setattr(_renderer, "render_book", fail)
     with pytest.raises(RenderError):

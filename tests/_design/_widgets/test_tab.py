@@ -72,7 +72,7 @@ def test_a_row_outside_the_list_changes_nothing(tab, row):
     [("en", "Validate", "Chapter"), ("es", "Validar", "Capítulo")],
 )
 def test_retranslate_relabels_the_controls(tab, language, validate, header):
-    _i18n.set_language(language)
+    _i18n.TRANSLATOR.set_language(language)
     tab.retranslate()
     assert tab.validate.text() == validate
     assert tab.chapters.horizontalHeaderItem(1).text() == header
@@ -210,7 +210,7 @@ def test_retranslate_renames_the_tiles_and_keeps_the_choice(
 ):
     tab.identity_gallery.set_current_id("handwritten")
     tab.format_gallery.set_current_id("magazine")
-    _i18n.set_language(language)
+    _i18n.TRANSLATOR.set_language(language)
     tab.retranslate()
     assert tab.identity_gallery.currentItem().text() == identity_name
     assert tab.format_gallery.currentItem().text() == format_name

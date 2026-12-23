@@ -81,9 +81,9 @@ def test_window_starts_with_no_tab_and_a_guide(window):
 
 @pytest.mark.parametrize(("code", "menu"), [("en", "File"), ("es", "Archivo")])
 def test_language_menu_switches_and_relabels(window, code, menu):
-    _i18n.set_language("fr")
+    _i18n.TRANSLATOR.set_language("fr")
     window._language_actions[code].trigger()
-    assert _i18n.current_language() == code
+    assert _i18n.TRANSLATOR.current_language() == code
     assert window.file_menu.title() == menu
     assert window._language_actions[code].isChecked()
 
@@ -94,7 +94,7 @@ def test_saved_language_is_restored(monkeypatch):
     first.deleteLater()
     _i18n.TRANSLATOR.language = "es"
     second = BookWindow()
-    assert _i18n.current_language() == "en"
+    assert _i18n.TRANSLATOR.current_language() == "en"
     second.deleteLater()
 
 
@@ -103,7 +103,7 @@ def test_an_unknown_saved_language_falls_back_to_spanish(monkeypatch):
     first._settings.setValue("language", "zz")
     first.deleteLater()
     second = BookWindow()
-    assert _i18n.current_language() == "es"
+    assert _i18n.TRANSLATOR.current_language() == "es"
     second.deleteLater()
 
 
@@ -155,7 +155,7 @@ def test_close_tab_removes_it_and_ignores_a_missing_index(window, manifest):
 
 def test_retranslate_reaches_the_open_tabs(window, manifest):
     window.open_path(manifest)
-    _i18n.set_language("en")
+    _i18n.TRANSLATOR.set_language("en")
     assert window.tabs.currentWidget().validate.text() == "Validate"
     window._retranslate()
     assert window.statusBar().currentMessage() != ""

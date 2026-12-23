@@ -1,9 +1,7 @@
 from __future__ import annotations
 
 import pytest
-from epy_export import epy_suite_connect as owner
 
-from epy_books import epy_suite_connect as door
 from epy_books.epy_suite_connect import StudioManifest, manifest
 
 
@@ -46,16 +44,3 @@ def test_the_bundled_icon_exists():
 
     assert asset_path("_media", manifest().icon.rsplit("/", 1)[-1]).is_file()
 
-
-@pytest.mark.parametrize(
-    "name",
-    [
-        "kepy_content",
-        "kepy_diff",
-        "kepy_restore",
-        "kepy_version_diff",
-        "kepy_versions",
-    ],
-)
-def test_the_app_door_publishes_the_owners_kepy_functions(name):
-    assert getattr(door, name) is getattr(owner, name)

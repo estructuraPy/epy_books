@@ -69,7 +69,7 @@ def test_a_page_size_outside_the_list_is_offered_as_its_own_entry():
     ],
 )
 def test_labels_follow_the_language(language, title, first):
-    _i18n.set_language(language)
+    _i18n.TRANSLATOR.set_language(language)
     dialog = DesignDialog(get_design("aec_engineering").to_epy_docs())
     assert dialog.windowTitle() == title
     assert dialog.page.itemText(0) == first
