@@ -13,10 +13,16 @@ import re
 from pathlib import Path
 
 _ROOT = Path(__file__).resolve().parents[3]
-_PACKAGING = _ROOT / "src" / "epy_books" / "epy_suite_connect" / "_packaging"
+_CAMPAIGNS = (
+    _ROOT.parent
+    / "_coordination"
+    / "01_coordinacion-general"
+    / "tools"
+    / "suite_campaigns"
+)
 _GUARD_FILES = {
-    _PACKAGING / "withdrawn_standard_series.txt",
-    _PACKAGING / "doc_standard_refs_block.py",
+    _CAMPAIGNS / "withdrawn_standard_series.txt",
+    _CAMPAIGNS / "doc_standard_refs_block.py",
 }
 _SCANNED_SUFFIXES = {
     ".md",
@@ -37,7 +43,7 @@ def _withdrawn_family_tokens() -> set[str]:
     """Return the leading token of every series id in the guard data."""
     tokens = set()
     for line in (
-        (_PACKAGING / "withdrawn_standard_series.txt")
+        (_CAMPAIGNS / "withdrawn_standard_series.txt")
         .read_text(encoding="utf-8")
         .splitlines()
     ):
