@@ -55,21 +55,6 @@ def _door() -> Any:
     )
 
 
-def pdf_tools_problem() -> str | None:
-    """Return epy_docs's own diagnosis when no LaTeX engine is installed.
-
-    The text names what is missing and the install step, as epy_docs
-    documents it; ``None`` when a LaTeX engine is present.
-    """
-    door = load_backend(
-        IDENTITY_DOOR, why="telling which PDF tool is missing"
-    )
-    capabilities = door.check_pdf_rendering_capability()
-    if capabilities["tinytex"] or capabilities["system_latex"]:
-        return None
-    return str(door.diagnose_pdf_issues())
-
-
 def docs_asset(asset_id: str) -> Path:
     """Return one bundled asset of epy_docs, resolved by id and hash-verified.
 
@@ -207,7 +192,7 @@ def render_book(
     formats: tuple[str, ...],
     bibliography: Path | None = None,
     csl: Path | None = None,
-) -> dict[str, Path | None]:
+) -> dict[str, Path]:
     """Render composed Markdown to the requested book formats.
 
     The identity decides how the book LOOKS (openers, headings, tables,
@@ -262,11 +247,7 @@ def render_book(
         bibliography_path=str(bibliography) if bibliography else None,
         csl_path=str(csl) if csl else None,
     )
-    return {
-        key: Path(value) if value else None
-        for key, value in produced.items()
-        if key in formats
-    }
+    return {fmt: Path(produced[fmt]) for fmt in formats}
 
 
 def _safe_stem(title: str) -> str:

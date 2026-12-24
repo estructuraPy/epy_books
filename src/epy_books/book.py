@@ -297,11 +297,8 @@ class Book:
             ).render(hold, formats=formats)
             delivered: dict[str, Path] = {}
             for fmt in formats:
-                rendered = produced.get(fmt)
-                if rendered is None:
-                    continue
                 delivered[fmt] = _deliver(
-                    rendered, target.with_suffix(f".{fmt}")
+                    produced[fmt], target.with_suffix(f".{fmt}")
                 )
             return delivered
 
@@ -320,15 +317,7 @@ class Book:
             design_id=design,
             formats=("pdf",),
         )
-        rendered = result.get("pdf")
-        if rendered is None:
-            problem = docs_bridge.pdf_tools_problem()
-            if problem is not None:
-                raise RuntimeError(
-                    f"no LaTeX engine is installed, so the PDF was not "
-                    f"produced. {problem}"
-                )
-            raise RuntimeError("epy_docs did not produce a PDF")
+        rendered = result["pdf"]
         self._check_pdf(rendered)
         return rendered
 
@@ -339,10 +328,7 @@ class Book:
             design_id=design,
             formats=("docx",),
         )
-        rendered = result.get("docx")
-        if rendered is None:
-            raise RuntimeError("epy_docs did not produce a DOCX")
-        return rendered
+        return result["docx"]
 
     def to_html(self, path: str | Path, *, design: str | None = None) -> Path:
         """Render the designed HTML."""
@@ -351,10 +337,7 @@ class Book:
             design_id=design,
             formats=("html",),
         )
-        rendered = result.get("html")
-        if rendered is None:
-            raise RuntimeError("epy_docs did not produce an HTML file")
-        return rendered
+        return result["html"]
 
     def to_epub(self, path: str | Path, *, design: str | None = None) -> Path:
         """Render the book as EPUB."""
@@ -363,10 +346,7 @@ class Book:
             design_id=design,
             formats=("epub",),
         )
-        rendered = result.get("epub")
-        if rendered is None:
-            raise RuntimeError("epy_docs did not produce an EPUB")
-        return rendered
+        return result["epub"]
 
     def to_cover(self, path: str | Path, *, design: str | None = None) -> Path:
         """Generate a front cover for the selected design."""
@@ -399,10 +379,7 @@ class Book:
             identity=get_design("et_manuscript").identity,
             page_format=docs_bridge.STANDARD_FORMAT,
         )
-        rendered = result.get("docx")
-        if rendered is None:
-            raise RuntimeError("epy_docs did not produce the manuscript")
-        return format_manuscript(rendered)
+        return format_manuscript(result["docx"])
 
     def to_store(self, path: str | Path) -> Path:
         """Import this book into a new ``.kepy`` store."""

@@ -4,6 +4,7 @@ from pathlib import Path
 
 import pymupdf
 import pytest
+from epy_docs.epy_suite_connect import RenderError
 
 from epy_books import Book, get_design
 from epy_books import book as book_module
@@ -11,7 +12,6 @@ from epy_books._core._renderer import BookRenderer, compose_book
 from epy_books._core._store import BookStore, StoreError
 from epy_books._core._validation import Warning
 from epy_books.book import BookContentError, _default_design, _deliver
-from epy_books.epy_suite_connect._adapters import docs_bridge
 
 
 def _open_store(book: Book) -> BookStore:
@@ -205,16 +205,28 @@ def test_book_helpers_and_errors(project: Path, monkeypatch):
     assert book._bodies() is None
 
 
-def test_book_render_error_branches(project: Path, monkeypatch):
-    book = Book.from_file(project / "coordinacion" / "libro.json")
-    monkeypatch.setattr(book, "_render_to", lambda *a, **k: {})
-    monkeypatch.setattr(docs_bridge, "pdf_tools_problem", lambda: None)
-    for method in (book.to_pdf, book.to_docx, book.to_html, book.to_epub):
-        with pytest.raises(RuntimeError):
-            method(project / "out.bin")
-    with pytest.raises(RuntimeError):
-        book.to_manuscript(project / "out.docx")
+def test_a_failed_render_reaches_the_caller_with_its_cause(
+    project: Path, monkeypatch
+):
+    """epy_docs' named render error, with Quarto's status, is not masked."""
+    failure = RenderError(
+        format="pdf",
+        returncode=3221225794,
+        stderr_tail="No LaTeX distribution found",
+        command=["quarto", "render"],
+    )
 
+    def fail(*_args, **_kwargs):
+        raise failure
+
+    book = Book.from_file(project / "coordinacion" / "libro.json")
+    monkeypatch.setattr(book, "_render_to", fail)
+    for method in (book.to_pdf, book.to_docx, book.to_html, book.to_epub):
+        with pytest.raises(RenderError) as caught:
+            method(project / "out.bin")
+        assert caught.value is failure and "0xC0000142" in str(caught.value)
+    with pytest.raises(RenderError):
+        book.to_manuscript(project / "out.docx")
 
 def test_book_figures_store_and_context(project: Path):
     figures = project / "libro" / "figuras"
@@ -267,13 +279,20 @@ def test_content_gate_and_pdf_glyph_check(project: Path):
     check.close()
 
 
-def test_render_to_delegates_to_the_renderer(project: Path, monkeypatch):
+def test_render_to_delivers_every_requested_format(project: Path, monkeypatch):
     book = Book.from_file(project / "coordinacion" / "libro.json")
-    monkeypatch.setattr(book_module.BookRenderer, "render", lambda *a, **k: {})
-    assert (
-        book._render_to(project / "x.pdf", design_id=None, formats=("pdf",))
-        == {}
-    )
+
+    def render(_self, output_dir, *, formats):
+        produced = Path(output_dir) / "libro.pdf"
+        produced.write_bytes(b"%PDF-1.7")
+        return {"pdf": produced}
+
+    monkeypatch.setattr(book_module.BookRenderer, "render", render)
+    target = project / "x.pdf"
+    assert book._render_to(target, design_id=None, formats=("pdf",)) == {
+        "pdf": target
+    }
+    assert target.read_bytes() == b"%PDF-1.7"
 
 
 def test_text_for_disk_and_missing(project: Path):
@@ -473,15 +492,3 @@ def test_append_to_a_missing_chapter_names_the_file(project: Path):
         book.append_to_chapter(project / "nope.md", "x")
 
 
-def test_a_missing_latex_engine_is_named_with_its_install_step(
-    project: Path, monkeypatch
-):
-    book = Book.from_file(project / "coordinacion" / "libro.json")
-    monkeypatch.setattr(book, "_render_to", lambda *a, **k: {})
-    monkeypatch.setattr(
-        docs_bridge,
-        "pdf_tools_problem",
-        lambda: "No LaTeX distribution found. Install TinyTeX.",
-    )
-    with pytest.raises(RuntimeError, match="no LaTeX engine.*Install TinyTeX"):
-        book.to_pdf(project / "out.pdf")

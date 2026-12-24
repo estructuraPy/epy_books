@@ -97,7 +97,7 @@ class BookRenderer:
         output_dir: str | Path,
         *,
         formats: tuple[str, ...] = ("pdf", "docx", "html"),
-    ) -> dict[str, Path | None]:
+    ) -> dict[str, Path]:
         """Render the requested formats."""
         supported = tuple(
             item for item in formats if item in {"pdf", "docx", "html", "epub"}
@@ -116,7 +116,7 @@ class BookRenderer:
             markdown = annotate_headings(markdown)
             markdown += "\n\n\\printindex\n"
         passes = 3 if "pdf" in supported else 1
-        produced: dict[str, Path | None] = {}
+        produced: dict[str, Path] = {}
         try:
             for _ in range(passes):
                 produced = render_book(
